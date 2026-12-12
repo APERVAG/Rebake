@@ -653,7 +653,7 @@ function importerDonnees(file){
       if (data.courses && typeof data.courses === "object"){
         Object.keys(data.courses).forEach(k => localStorage.setItem(k, JSON.stringify(data.courses[k])));
       }
-      if (Array.isArray(data.dispo)){ data.dispo.forEach(id => dispo.add(id)); salvarDispo(); }
+      if (Array.isArray(data.dispo)){ data.dispo.forEach(id => dispo.add(id)); sauverDispo(); }
       if (Array.isArray(data.faites)){ const f = lireFaites(); data.faites.forEach(x => f.add(x)); sauverFaites(f); }
       if (data.photos && typeof data.photos === "object"){ const p = lirePhotos(); Object.keys(data.photos).forEach(k => { p[k] = data.photos[k]; }); try { localStorage.setItem("photos-v1", JSON.stringify(p)); } catch(e){} }
       selFav.clear(); majCompteur(); rendreTout();
