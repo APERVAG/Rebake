@@ -1,7 +1,7 @@
 {
-  "name": "AppCusine â€” La Recette du Jour",
-  "short_name": "AppCusine",
-  "description": "Une recette Ã©quilibrÃ©e (cuisson â‰¤ 30 min) par jour, courses du lendemain, favoris et recherche par ingrÃ©dients.",
+  "name": "Rebake — La Recette du Jour & son livre de pâtisseries",
+  "short_name": "Rebake",
+  "description": "Une recette de plat équilibré (cuisson ≤ 30 min) par jour, courses du lendemain, favoris, recherche par ingrédients, jours de fêtes et livre de pâtisseries avec photos.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

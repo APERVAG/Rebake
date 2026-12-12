@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f6b4f">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>La Recette du Jour — plat équilibré en 30 min de cuisson</title>
+<title>Rebake — La Recette du Jour & son livre de pâtisseries</title>
 <style>
   :root{
     --fond:#faf6ef;
@@ -262,13 +262,25 @@
 
   @media print{
     body{background:#fff}
-    header,.semaine,#vue-favoris,#vue-catalogue,#vue-recherche,#vue-semaine,#modale,footer,.actions,.lienDemain{display:none !important}
+    header,.semaine,#vue-favoris,#vue-catalogue,#vue-recherche,#vue-recherchePat,#vue-livre,#vue-semaine,#modale,footer,.actions,.lienDemain{display:none !important}
     #vue-jour .cache{display:none !important}
     .conteneur{padding:0}
     #courses .carte{box-shadow:none;border:none}
     .article input{accent-color:#000}
   }
 
+
+  /* Livre de pâtisseries, photos & fêtes */
+  .livre-haut{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .livre-haut h3{flex:1;min-width:200px}
+  .coche-livre{cursor:pointer;white-space:nowrap}
+  .livre-item.faite{opacity:.72}
+  .livre-item.faite h3 a{text-decoration:line-through}
+  .photo-recette{max-width:100%;max-height:320px;border-radius:12px;margin-top:10px;border:1px solid var(--bord);display:block}
+  .fete-jour{margin-top:10px;background:#fdf3e0;border:1px solid #f0d9bd;border-radius:10px;padding:8px 12px;font-size:.88rem}
+  .chip-fete{display:inline-block;background:#fff;border:1px solid var(--orange);color:var(--orange);border-radius:20px;padding:2px 10px;margin:2px 4px 0 6px;font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none}
+  .chip-fete:hover{background:var(--orange-fond)}
+  .pastille.fete{background:#f3e5f5;color:#7b1fa2}
 </style>
 </head>
 <body>
@@ -276,12 +288,14 @@
 <header>
   <h1>La Recette du Jour</h1>
   <p id="dateDuJour"></p>
-  <p>Un plat équilibré, cuisson &le; 30 min — courses à prévoir la veille, favoris et recherche par ingrédients.</p>
+  <p>Un plat équilibré, cuisson &le; 30 min — courses, favoris, recherche par ingrédients, semaine avec jours de fêtes, et un livre de pâtisseries avec tes photos.</p>
   <nav class="onglets">
     <button class="onglet actif" data-vue="jour">Aujourd'hui</button>
     <button class="onglet" data-vue="favoris">Favoris <span id="nbFav" class="compteur"></span></button>
     <button class="onglet" data-vue="catalogue">Catalogue</button>
     <button class="onglet" data-vue="recherche">Trouver une recette</button>
+    <button class="onglet" data-vue="livre">📖 Livre de pâtisseries</button>
+    <button class="onglet" data-vue="recherchePat">🔎 Trouver une pâtisserie</button>
     <button class="onglet" data-vue="semaine">Semaine</button>
   </nav>
 </header>
@@ -352,6 +366,36 @@
     </div>
   </section>
 
+  <section id="vue-livre" class="cache">
+    <div class="carte">
+      <h2>Mon livre de pâtisseries</h2>
+      <p class="sous-titre">Toutes les recettes de pâtisserie. Coche celles que tu as déjà faites, et ajoute une photo de ton résultat depuis la recette (bouton 📷).</p>
+      <div class="actions">
+        <label class="lbl-pers">Fête&nbsp;: <select id="filtreFete" class="selPers"></select></label>
+        <span class="progression" id="nbLivre"></span>
+      </div>
+      <div id="listeLivre"></div>
+    </div>
+  </section>
+
+  <section id="vue-recherchePat" class="cache">
+    <div class="carte">
+      <h2>Trouver une pâtisserie avec ce que j'ai</h2>
+      <p class="sous-titre">Coche les ingrédients dont tu disposes. Les basiques (huile, sel, poivre, eau) sont considérés comme toujours disponibles.</p>
+      <input type="search" id="filtreIngP" class="champ" placeholder="Filtrer un ingrédient (ex. chocolat, farine, œufs…)">
+      <div class="actions">
+        <button class="bouton" id="dispoToutP">Tout cocher</button>
+        <button class="bouton" id="dispoRienP">Tout décocher</button>
+        <label class="article"><input type="checkbox" id="stricteP"><span><b>Uniquement les pâtisseries réalisables</b> (aucun ingrédient manquant)</span></label>
+      </div>
+      <div id="dispoP"></div>
+    </div>
+    <div class="carte">
+      <h2>Résultats <span id="nbResultatsP" class="progression"></span></h2>
+      <div id="resultatsP"></div>
+    </div>
+  </section>
+
   <section id="vue-semaine" class="cache">
     <div class="carte">
       <h2>Préparer ma semaine</h2>
@@ -385,6 +429,7 @@
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("service-worker.js");});}</script>
 <script src="data-1.js"></script>
 <script src="data-2.js"></script>
+<script src="data-3.js"></script>
 <script src="app.js"></script>
 
 </body>

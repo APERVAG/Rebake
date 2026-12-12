@@ -1,5 +1,5 @@
 
-const RAYONS = {"legumes":"Fruits & légumes","viande":"Viande, poisson & œufs","cremerie":"Crèmerie & fromage","epicerie":"Épicerie","surgeles":"Surgelés","boulangerie":"Boulangerie"};
+const RAYONS = {"legumes":"Fruits & légumes","viande":"Viande, poisson & œufs","cremerie":"Crèmerie & fromage","epicerie":"Épicerie","surgeles":"Surgelés","boulangerie":"Boulangerie","patisserie":"Pâtisserie"};
 const CATALOG = {"poulet-blanc":["blancs de poulet","viande","4","poulet"],"poulet-cuisse":["cuisses de poulet","viande","4","poulet"],"poulet-emince":["poulet émincé","viande","500 g","poulet"],"dinde":["escalopes de dinde","viande","4","dinde"],"boeuf-emince":["bœuf émincé","viande","400 g","bœuf"],"boeuf-hache":["bœuf haché","viande","400 g","bœuf haché"],"porc-cotes":["côtes de porc","viande","4","porc"],"porc-emince":["échine de porc émincée","viande","500 g","porc"],"saucisses":["saucisses de volaille","viande","4","saucisses"],"merguez":["merguez","viande","4","merguez"],"veau":["escalopes de veau","viande","4","veau"],"agneau":["côtelettes d'agneau","viande","8","agneau"],"magret":["magret de canard","viande","2","magret de canard"],"lardons":["lardons","viande","150 g","lardons"],"jambon":["tranches de jambon blanc","viande","4","jambon"],"saumon":["pavés de saumon","viande","4","saumon"],"saumon-fume":["saumon fumé","viande","4 tranches","saumon fumé"],"cabillaud":["filets de cabillaud","viande","4","cabillaud"],"lieu":["filets de lieu noir","viande","4","lieu noir"],"thon":["steaks de thon frais","viande","4","thon"],"crevettes":["crevettes décortiquées","viande","400 g","crevettes"],"moules":["moules","viande","1 kg","moules"],"saint-jacques":["noix de Saint-Jacques","viande","400 g","Saint-Jacques"],"oeufs":["œufs","viande","6","œufs"],"tofu":["tofu ferme","cremerie","400 g","tofu"],"riz":["riz basmati","epicerie","250 g","riz"],"riz-risotto":["riz à risotto","epicerie","300 g","riz à risotto"],"pates":["pâtes (penne ou fusilli)","epicerie","400 g","pâtes"],"pates-completes":["pâtes complètes","epicerie","400 g","pâtes complètes"],"spaghetti":["spaghetti","epicerie","400 g","spaghetti"],"nouilles":["nouilles chinoises","epicerie","250 g","nouilles"],"nouilles-riz":["nouilles de riz","epicerie","250 g","nouilles de riz"],"gnocchi":["gnocchi frais","epicerie","500 g","gnocchi"],"semoule":["semoule","epicerie","300 g","semoule"],"quinoa":["quinoa","epicerie","250 g","quinoa"],"boulgour":["boulgour","epicerie","250 g","boulgour"],"polenta":["polenta","epicerie","250 g","polenta"],"pommes-terre":["pommes de terre","legumes","1 kg","pommes de terre"],"patate-douce":["patates douces","legumes","800 g","patates douces"],"pain":["pain","boulangerie","1 baguette","pain"],"courgette":["courgettes","legumes","3","courgettes"],"aubergine":["aubergines","legumes","2","aubergines"],"poivron":["poivrons","legumes","2","poivrons"],"tomate":["tomates","legumes","4","tomates"],"tomate-cerise":["tomates cerises","legumes","500 g","tomates cerises"],"carotte":["carottes","legumes","3","carottes"],"brocoli":["brocoli","legumes","1","brocoli"],"chou-fleur":["chou-fleur","legumes","1","chou-fleur"],"epinard":["épinards frais","legumes","300 g","épinards"],"haricot-vert":["haricots verts","legumes","400 g","haricots verts"],"champignon":["champignons de Paris","legumes","300 g","champignons"],"oignon":["oignons","legumes","2","oignons"],"ail":["gousses d'ail","legumes","3","ail"],"echalote":["échalotes","legumes","2","échalotes"],"salade":["salade verte","legumes","1","salade"],"concombre":["concombre","legumes","1","concombre"],"fenouil":["fenouil","legumes","2","fenouil"],"asperge":["asperges vertes","legumes","1 botte","asperges"],"petits-pois":["petits pois surgelés","surgeles","300 g","petits pois"],"mais":["maïs en boîte","epicerie","1 boîte","maïs"],"celeri":["branches de céleri","legumes","2","céleri"],"potimarron":["potimarron","legumes","1/2","potimarron"],"poireau":["poireaux","legumes","2","poireaux"],"betterave":["betteraves cuites","epicerie","1 paquet","betteraves"],"avocat":["avocats","legumes","2","avocat"],"germes-soja":["germes de soja","legumes","150 g","germes de soja"],"aneth":["aneth frais","legumes","1 petite botte","aneth"],"persil":["persil plat","legumes","1 petite botte","persil"],"basilic":["basilic frais","legumes","1 petite botte","basilic"],"coriandre":["coriandre fraîche","legumes","1 petite botte","coriandre"],"ciboulette":["ciboulette","legumes","1 botte","ciboulette"],"gingembre":["gingembre frais","legumes","1 morceau","gingembre"],"thym":["thym frais","legumes","1 branche","thym"],"beurre":["beurre","cremerie","30 g","beurre"],"creme":["crème liquide","cremerie","20 cl","crème"],"lait":["lait","cremerie","25 cl","lait"],"mozzarella":["mozzarella","cremerie","2 boules","mozzarella"],"parmesan":["parmesan râpé","cremerie","50 g","parmesan"],"chevre":["fromage de chèvre frais","cremerie","1 bûche","chèvre"],"comte":["comté râpé","cremerie","100 g","comté"],"yaourt":["yaourt nature","cremerie","2","yaourt"],"huile":["huile d'olive","epicerie","",null,true],"sel":["sel","epicerie","",null,true],"poivre":["poivre","epicerie","",null,true],"eau":["eau","epicerie","",null,true],"soja":["sauce soja","epicerie","3 c. à soupe","sauce soja"],"sesame":["huile de sésame","epicerie","1 c. à café","huile de sésame"],"lait-coco":["lait de coco","epicerie","40 cl","lait de coco"],"tomate-concentree":["tomate concentrée","epicerie","1 c. à soupe","tomate concentrée"],"tomates-pellees":["tomates pelées en boîte","epicerie","1 boîte","tomates pelées"],"tomates-concassees":["tomates concassées en boîte","epicerie","1 boîte","tomates concassées"],"curry":["curry en poudre","epicerie","2 c. à soupe","curry"],"curcuma":["curcuma","epicerie","1 c. à café","curcuma"],"cumin":["cumin","epicerie","1 c. à café","cumin"],"paprika":["paprika fumé","epicerie","1 c. à café","paprika"],"piment":["piment doux","epicerie","1 c. à café","piment"],"herbes":["herbes de Provence","epicerie","2 c. à café","herbes de Provence"],"olives":["olives dénoyautées","epicerie","100 g","olives"],"capres":["câpres","epicerie","1 c. à soupe","câpres"],"moutarde":["moutarde","epicerie","2 c. à soupe","moutarde"],"vinaigre":["vinaigre","epicerie","1 c. à soupe","vinaigre"],"miel":["miel","epicerie","1 c. à soupe","miel"],"bouillon":["bouillon de légumes en cube","epicerie","1 cube","bouillon"],"chapelure":["chapelure","epicerie","4 c. à soupe","chapelure"],"cacahuetes":["cacahuètes non salées","epicerie","50 g","cacahuètes"],"sucre":["sucre roux","epicerie","1 c. à soupe","sucre roux"],"gingembre-poudre":["gingembre en poudre","epicerie","1 c. à café","gingembre en poudre"],"muscade":["muscade râpée","epicerie","1 pincée","muscade"],"origan":["origan séché","epicerie","1 c. à café","origan"],"lentilles":["lentilles corail","epicerie","300 g","lentilles corail"],"pois-chiches":["pois chiches en boîte","epicerie","2 boîtes","pois chiches"],"haricots-rouges":["haricots rouges en boîte","epicerie","2 boîtes","haricots rouges"],"thon-boite":["thon en boîte","epicerie","2 boîtes","thon"],"pate-feuilletee":["pâte feuilletée","surgeles","1 rouleau","pâte feuilletée"],"pate-brisee":["pâte brisée","surgeles","1 rouleau","pâte brisée"],"citron":["citron","legumes","2","citron"],"citron-vert":["citrons verts","legumes","2","citrons verts"],"chou":["chou vert","legumes","1/2","chou"],"colombo":["épice colombo","epicerie","2 c. à soupe","colombo"],"farine":["farine","epicerie","4 c. à soupe","farine"],"choucroute":["choucroute","epicerie","500 g","choucroute"],"sarrasin":["sarrasin (kasza)","epicerie","300 g","sarrasin"],"fromage-frire":["fromage à frire (type hermelín)","cremerie","4","fromage à frire"],"mayonnaise":["mayonnaise","epicerie","3 c. à soupe","mayonnaise"],"fromage-blanc":["fromage blanc (tvorog)","cremerie","400 g","fromage blanc"],"noix":["cerneaux de noix","epicerie","80 g","noix"],"cornichons":["cornichons","epicerie","6","cornichons"]};
 
 ;
@@ -9,11 +9,12 @@ const CATALOG = {"poulet-blanc":["blancs de poulet","viande","4","poulet"],"poul
 /* Données fournies par le script précédent : CATALOG, RAYONS, RECETTES (chaque recette a un rid) */
 
 const UN_JOUR = 86400000;
-const RAYON_ORDRE = ["legumes", "viande", "cremerie", "epicerie", "surgeles", "boulangerie"];
+const RAYON_ORDRE = ["legumes", "viande", "cremerie", "epicerie", "surgeles", "boulangerie", "patisserie"];
 
 let dateSelectionnee = new Date();
 let vue = "jour";
 let filtreDispo = "";
+let filtreDispoP = "";
 let selFav = new Set();
 let dispo = lireDispo();
 let pers = parseInt(localStorage.getItem("pers-v1"), 10) || 4;
@@ -128,15 +129,19 @@ function devinerRayon(nom){
 }
 /* ---------- rendu d'une carte recette ---------- */
 function htmlBadges(r){
+  const pat = r.type === "patisserie";
   return '<div class="badges">' +
     '<span class="badge">Préparation : ' + r.prep + ' min</span>' +
-    '<span class="badge cuisson">Cuisson : ' + r.cuisson + ' min (≤ 30 min)</span>' +
-    '<span class="badge">Équilibré</span>' +
+    '<span class="badge cuisson">Cuisson : ' + r.cuisson + ' min' + (pat ? "" : " (≤ 30 min)") + '</span>' +
+    (pat ? '<span class="badge">Pâtisserie</span>' : '<span class="badge">Équilibré</span>') +
     '<span class="badge">' + (r.pers || 4) + ' pers.</span></div>';
 }
+
 function htmlRecette(r, opts){
   opts = opts || {};
   const fav = estFavori(r);
+  const cle = cleFav(r);
+  const photo = lirePhoto(cle);
   return (opts.modale ? '<button class="fermer" data-fermer title="Fermer">✕</button>' : "") +
     "<h2>" + esc(r.nom) + "</h2>" +
     '<div class="sous-titre">' +
@@ -146,7 +151,7 @@ function htmlRecette(r, opts){
     htmlTags(r) +
     '<div class="actions">' +
       htmlSelectPers() +
-      '<button class="bouton etoile' + (fav ? " actif" : "") + '" data-fav="' + esc(cleFav(r)) + '">' +
+      '<button class="bouton etoile' + (fav ? " actif" : "") + '" data-fav="' + esc(cle) + '">' +
         (fav ? "★ Retirer des favoris" : "☆ Ajouter aux favoris") + "</button>" +
       '<a class="bouton" target="_blank" rel="noopener noreferrer" href="https://www.marmiton.org/recettes/recherche.aspx?aqt=' + encodeURIComponent(r.nom.split(",")[0].trim()) + '">🔎 Voir sur Marmiton</a>' +
       (opts.editable ? '<div class="rand-groupe" title="Choisis une origine et un thème, puis tire un plat au hasard">' + htmlRandFiltres() + '<button class="bouton primaire" id="btnRandom">🎲 Plat aléatoire</button></div>' : "") +
@@ -156,8 +161,15 @@ function htmlRecette(r, opts){
       r.ingredients.map(i => "<li>" + qteHtml(i, r) + esc(i.nom) + "</li>").join("") +
     "</ul>" +
     "<h3>Préparation</h3><ol class='etapes'>" + r.etapes.map(e => "<li>" + esc(e) + "</li>").join("") + "</ol>" +
-    (r.astuce ? '<div class="astuce"><b>Astuce :</b> ' + esc(r.astuce) + "</div>" : "");
+    (r.astuce ? '<div class="astuce"><b>Astuce :</b> ' + esc(r.astuce) + "</div>" : "") +
+    "<h3>Ma photo du résultat</h3>" +
+    (photo ? '<img class="photo-recette" src="' + photo + '" alt="Mon résultat final">' : '<p class="vide">Aucune photo pour le moment.</p>') +
+    '<div class="actions">' +
+      '<label class="bouton" style="cursor:pointer">📷 ' + (photo ? "Changer la photo" : "Ajouter une photo de mon résultat") + '<input type="file" accept="image/*" hidden data-photo-input="' + esc(cle) + '"></label>' +
+      (photo ? '<button class="bouton danger" data-photo-suppr="' + esc(cle) + '">Supprimer la photo</button>' : "") +
+    "</div>";
 }
+
 function tirerAleatoire(d){
   const o = localStorage.getItem("rand-origine") || "";
   const t = localStorage.getItem("rand-tag") || "";
@@ -187,6 +199,169 @@ function bindCarte(container, r, opts){
     else rendreTout();
   }));
   container.querySelectorAll("[data-fermer]").forEach(b => b.addEventListener("click", fermerModale));
+  container.querySelectorAll("[data-photo-input]").forEach(inp => inp.addEventListener("change", (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (f) ajouterPhoto(ev.target.dataset.photoInput, f, () => {
+      if (opts && opts.modale && lastApercu) ouvrirApercu(lastApercu.r, lastApercu.source);
+      else rendreTout();
+    });
+    ev.target.value = "";
+  }));
+  container.querySelectorAll("[data-photo-suppr]").forEach(b => b.addEventListener("click", () => {
+    supprimerPhoto(b.dataset.photoSuppr);
+    if (opts && opts.modale && lastApercu) ouvrirApercu(lastApercu.r, lastApercu.source);
+    else rendreTout();
+  }));
+}
+
+/* ---------- livre de pâtisseries, photos & fêtes ---------- */
+
+function lireFaites(){ try { return new Set(JSON.parse(localStorage.getItem("livre-faites-v1") || "[]")); } catch(e){ return new Set(); } }
+function sauverFaites(f){ try { localStorage.setItem("livre-faites-v1", JSON.stringify(Array.from(f))); } catch(e){} }
+function estFaite(pid){ return lireFaites().has(pid); }
+function toggleFaite(pid){ const f = lireFaites(); if (f.has(pid)) f.delete(pid); else f.add(pid); sauverFaites(f); }
+
+function lirePhotos(){ try { return JSON.parse(localStorage.getItem("photos-v1") || "{}"); } catch(e){ return {}; } }
+function lirePhoto(cle){ return lirePhotos()[cle] || null; }
+function sauverPhoto(cle, dataUrl){ const p = lirePhotos(); p[cle] = dataUrl; try { localStorage.setItem("photos-v1", JSON.stringify(p)); return true; } catch(e){ return false; } }
+function supprimerPhoto(cle){ const p = lirePhotos(); delete p[cle]; try { localStorage.setItem("photos-v1", JSON.stringify(p)); } catch(e){} }
+function ajouterPhoto(cle, file, apres){
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 900;
+      const ratio = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * ratio));
+      const h = Math.max(1, Math.round(img.height * ratio));
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      const ok = sauverPhoto(cle, canvas.toDataURL("image/jpeg", 0.82));
+      if (!ok) alert("Photo trop volumineuse pour le stockage local — réduisez la taille de l'image.");
+      if (apres) apres();
+    };
+    img.onerror = () => alert("Image illisible.");
+    img.src = String(reader.result);
+  };
+  reader.onerror = () => alert("Lecture du fichier impossible.");
+  reader.readAsDataURL(file);
+}
+
+function trouverPatisserie(pid){ return PATISSERIES.find(p => p.pid === pid) || null; }
+
+function datePaques(year){
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+const FETES_META = {
+  "jourAn":"Jour de l'an", "epiphanie":"Épiphanie", "chandeleur":"Chandeleur",
+  "mardiGras":"Mardi gras", "paques":"Pâques", "lundiPaques":"Lundi de Pâques",
+  "travail":"Fête du Travail", "victoire":"Victoire 1945", "ascension":"Ascension",
+  "pentecote":"Pentecôte", "lundiPentecote":"Lundi de Pentecôte",
+  "nationale":"Fête nationale", "assomption":"Assomption",
+  "toussaint":"Toussaint", "armistice":"Armistice 1918",
+  "noel":"Noël", "saintSylvestre":"Saint-Sylvestre"
+};
+function fetesPourAnnee(year){
+  const p = datePaques(year);
+  const J = (m, d, cle, pats) => ({ cle: cle, nom: FETES_META[cle], date: new Date(year, m, d), pats: pats || [] });
+  const P = (off, cle, pats) => { const dt = new Date(p.getFullYear(), p.getMonth(), p.getDate()); dt.setDate(dt.getDate() + off); return { cle: cle, nom: FETES_META[cle], date: dt, pats: pats || [] }; };
+  return [
+    J(0, 1, "jourAn"),
+    J(0, 6, "epiphanie", ["p-galette-rois"]),
+    J(1, 2, "chandeleur", ["p-crepes"]),
+    P(-47, "mardiGras", ["p-beignets"]),
+    P(0, "paques", ["p-nid-paques", "p-oeufs-chocolat"]),
+    P(1, "lundiPaques", ["p-nid-paques"]),
+    J(4, 1, "travail"),
+    J(4, 8, "victoire"),
+    P(39, "ascension"),
+    P(49, "pentecote"),
+    P(50, "lundiPentecote"),
+    J(6, 14, "nationale"),
+    J(7, 15, "assomption"),
+    J(10, 1, "toussaint"),
+    J(10, 11, "armistice"),
+    J(11, 25, "noel", ["p-buche-noel", "p-sables-noel", "p-pain-epices"]),
+    J(11, 31, "saintSylvestre", ["p-buche-noel"])
+  ];
+}
+function fetesPourDate(d){
+  return fetesPourAnnee(d.getFullYear()).filter(f => f.date.getMonth() === d.getMonth() && f.date.getDate() === d.getDate());
+}
+function pastilleFete(d){
+  const fs = fetesPourDate(d);
+  return fs.length ? '<span class="pastille fete">🎉 ' + esc(fs[0].nom) + "</span>" : "";
+}
+function htmlFeteJour(d){
+  const fs = fetesPourDate(d);
+  if (!fs.length) return "";
+  return '<div class="fete-jour">' + fs.map(f =>
+    "🎉 <b>" + esc(f.nom) + "</b>" + (f.pats && f.pats.length
+      ? ' — pâtisserie' + (f.pats.length > 1 ? "s" : "") + " traditionnelle" + (f.pats.length > 1 ? "s" : "") + " à essayer : " +
+        f.pats.map(pid => { const p = trouverPatisserie(pid); return p ? '<a class="chip-fete" data-apercu-p="' + pid + '">' + esc(p.nom) + "</a>" : ""; }).filter(Boolean).join(" ")
+      : "")
+  ).join("<br>") + "</div>";
+}
+function ouvrirApercuPat(p){
+  lastApercu = { r: p, source: "livre" };
+  ouvrirModale(htmlRecette(p, { modale: true, source: "Livre de pâtisseries" }));
+  bindCarte($("modaleContenu"), p, { modale: true, source: "livre" });
+}
+
+function rendreLivre(){
+  const ff = $("filtreFete");
+  if (!ff.dataset.rempli){
+    const cles = [];
+    PATISSERIES.forEach(p => (p.fetes || []).forEach(c => { if (cles.indexOf(c) < 0) cles.push(c); }));
+    ff.innerHTML = '<option value="">Toutes les pâtisseries</option>' +
+      cles.map(c => '<option value="' + c + '">' + esc(FETES_META[c] || c) + "</option>").join("");
+    ff.dataset.rempli = "1";
+    ff.addEventListener("change", rendreLivre);
+  }
+  const liste = PATISSERIES.filter(p => !ff.value || (p.fetes || []).indexOf(ff.value) >= 0);
+  const faites = lireFaites();
+  const nbFaites = liste.filter(p => faites.has(p.pid)).length;
+  $("nbLivre").textContent = nbFaites + " / " + liste.length + " faite(s) — " + PATISSERIES.length + " pâtisseries au total";
+  $("listeLivre").innerHTML = (liste.map(p => {
+    const photo = lirePhoto(cleFav(p));
+    return '<div class="resultat livre-item' + (faites.has(p.pid) ? " faite" : "") + '">' +
+      '<div class="livre-haut">' +
+        '<label class="article coche-livre"><input type="checkbox" data-faite="' + p.pid + '"' + (faites.has(p.pid) ? " checked" : "") + '><span><b>faite ✓</b></span></label>' +
+        '<h3><a data-apercu-p="' + p.pid + '">' + esc(p.nom) + "</a></h3>" +
+      "</div>" +
+      '<div class="badges">' +
+        (p.fetes || []).map(c => '<span class="badge tag">🎉 ' + esc(FETES_META[c] || c) + "</span>").join("") +
+        '<span class="badge cuisson">Cuisson : ' + p.cuisson + " min</span>" +
+        '<span class="badge">Prépa : ' + p.prep + " min</span>" +
+      "</div>" +
+      (photo ? '<img class="photo-recette" src="' + photo + '" alt="Mon résultat">' : "") +
+      '<div class="actions">' +
+        '<button class="bouton" data-apercu-p="' + p.pid + '">Voir la recette</button>' +
+        '<button class="bouton etoile' + (estFavori(p) ? " actif" : "") + '" data-favr-p="' + p.pid + '">' + (estFavori(p) ? "★" : "☆") + "</button>" +
+      "</div></div>";
+  }).join("")) || '<p class="vide">Aucune pâtisserie pour ce filtre.</p>';
+  $("listeLivre").querySelectorAll("[data-faite]").forEach(c => c.addEventListener("change", (ev) => {
+    toggleFaite(ev.target.dataset.faite);
+    rendreLivre();
+  }));
+  $("listeLivre").querySelectorAll("[data-apercu-p]").forEach(b => b.addEventListener("click", () => {
+    const p = trouverPatisserie(b.dataset.apercuP);
+    if (p) ouvrirApercuPat(p);
+  }));
+  $("listeLivre").querySelectorAll("[data-favr-p]").forEach(b => b.addEventListener("click", (ev) => {
+    const p = trouverPatisserie(b.dataset.favrP);
+    if (p){ toggleFavori(p); ev.target.classList.toggle("actif", estFavori(p)); ev.target.textContent = estFavori(p) ? "★" : "☆"; }
+  }));
 }
 
 /* ---------- modale ---------- */
@@ -211,7 +386,7 @@ function rendreBande(){
       '<div class="j">' + d.toLocaleDateString("fr-FR", {weekday:"long"}) + '</div>' +
       '<div class="n">' + d.getDate() + '</div>' +
       '<div class="plat" title="' + esc(r.nom) + '">' + esc(r.nom.split(",")[0]) + '</div>' +
-      (i === 0 ? '<span class="pastille">aujourd\'hui</span>' : (i === 1 ? '<span class="pastille">demain</span>' : ""));
+      (i === 0 ? '<span class="pastille">aujourd\'hui</span>' : (i === 1 ? '<span class="pastille">demain</span>' : "")) + pastilleFete(d);
     div.addEventListener("click", () => { dateSelectionnee = d; rendreTout(); });
     el.appendChild(div);
   }
@@ -354,9 +529,9 @@ $("supprSel").addEventListener("click", () => {
 function lireDispo(){ try { return new Set(JSON.parse(localStorage.getItem("dispo-v1") || "[]")); } catch(e){ return new Set(); } }
 function sauverDispo(){ localStorage.setItem("dispo-v1", JSON.stringify(Array.from(dispo))); }
 
-function construireDispo(){
+function construireDispo(pool){
   const map = {};
-  RECETTES.forEach(r => r.ingredients.forEach(i => {
+  pool.forEach(r => r.ingredients.forEach(i => {
     if (i.base) return;
     if (!map[i.id]) map[i.id] = {
       id: i.id,
@@ -368,9 +543,15 @@ function construireDispo(){
     RAYON_ORDRE.indexOf(a.rayon) - RAYON_ORDRE.indexOf(b.rayon) || a.nom.localeCompare(b.nom));
 }
 
-function rendreDispo(){
-  const filtre = filtreDispo.toLowerCase();
-  const items = construireDispo().filter(i => !filtre || i.nom.toLowerCase().includes(filtre));
+function trouverParRid(rid){
+  if (RECETTES[rid] && RECETTES[rid].rid === rid) return RECETTES[rid];
+  return PATISSERIES.find(p => p.rid === rid) || null;
+}
+
+function rendreDispo(pool, sfx){
+  sfx = sfx || "";
+  const filtre = (sfx === "P" ? filtreDispoP : filtreDispo).toLowerCase();
+  const items = construireDispo(pool).filter(i => !filtre || i.nom.toLowerCase().includes(filtre));
   const parRayon = {};
   items.forEach(i => { (parRayon[i.rayon] = parRayon[i.rayon] || []).push(i); });
   let html = "";
@@ -384,25 +565,26 @@ function rendreDispo(){
     });
     html += "</div></details>";
   });
-  $("dispo").innerHTML = html || '<p class="vide">Aucun ingrédient ne correspond au filtre.</p>';
-  $("dispo").querySelectorAll("input[data-id]").forEach(c => c.addEventListener("change", (ev) => {
+  $("dispo" + sfx).innerHTML = html || '<p class="vide">Aucun ingrédient ne correspond au filtre.</p>';
+  $("dispo" + sfx).querySelectorAll("input[data-id]").forEach(c => c.addEventListener("change", (ev) => {
     const id = ev.target.dataset.id;
     ev.target.checked ? dispo.add(id) : dispo.delete(id);
     sauverDispo();
     ev.target.closest(".article").classList.toggle("coche", ev.target.checked);
-    rendreResultats();
+    rendreResultats(pool, sfx);
   }));
 }
 
-function rendreResultats(){
-  let res = RECETTES.map(r => ({ r: r, manquants: r.ingredients.filter(i => !i.base && !dispo.has(i.id)) }))
+function rendreResultats(pool, sfx){
+  sfx = sfx || "";
+  let res = pool.map(r => ({ r: r, manquants: r.ingredients.filter(i => !i.base && !dispo.has(i.id)) }))
     .sort((a, b) => a.manquants.length - b.manquants.length || a.r.ingredients.length - b.r.ingredients.length);
-  const stricte = $("stricte") && $("stricte").checked;
+  const stricte = $("stricte" + sfx) && $("stricte" + sfx).checked;
   if (stricte) res = res.filter(x => x.manquants.length === 0);
   const parfaites = res.filter(x => x.manquants.length === 0).length;
-  $("nbResultats").textContent = dispo.size + " ingrédient(s) dispo — " + parfaites + " recette(s) réalisable(s) sans rien manquer";
+  $("nbResultats" + sfx).textContent = dispo.size + " ingrédient(s) dispo — " + parfaites + " recette(s) réalisable(s) sans rien manquer";
   const top = res.slice(0, 60);
-  $("resultats").innerHTML = top.map(x => {
+  $("resultats" + sfx).innerHTML = top.map(x => {
     const m = x.manquants;
     return '<div class="resultat">' +
       '<h3><a data-apercu="' + x.r.rid + '">' + esc(x.r.nom) + "</a></h3>" +
@@ -417,12 +599,12 @@ function rendreResultats(){
           (estFavori(x.r) ? "★" : "☆") + "</button>" +
       "</div></div>";
   }).join("");
-  $("resultats").querySelectorAll("[data-apercu]").forEach(b => b.addEventListener("click", () => {
-    const r = RECETTES[parseInt(b.dataset.apercu, 10)];
+  $("resultats" + sfx).querySelectorAll("[data-apercu]").forEach(b => b.addEventListener("click", () => {
+    const r = trouverParRid(parseInt(b.dataset.apercu, 10));
     if (r) ouvrirApercu(r, "recherche");
   }));
-  $("resultats").querySelectorAll("[data-favr]").forEach(b => b.addEventListener("click", (ev) => {
-    const r = RECETTES[parseInt(b.dataset.favr, 10)];
+  $("resultats" + sfx).querySelectorAll("[data-favr]").forEach(b => b.addEventListener("click", (ev) => {
+    const r = trouverParRid(parseInt(b.dataset.favr, 10));
     if (r){ toggleFavori(r); ev.target.classList.toggle("actif", estFavori(r));
       ev.target.textContent = estFavori(r) ? "★" : "☆"; }
   }));
@@ -435,7 +617,9 @@ function exporterDonnees(){
     favoris: lireFavoris(),
     edits: lireEdits(),
     courses: {},
-    dispo: Array.from(dispo)
+    dispo: Array.from(dispo),
+    faites: Array.from(lireFaites()),
+    photos: lirePhotos()
   };
   for (let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
@@ -469,7 +653,9 @@ function importerDonnees(file){
       if (data.courses && typeof data.courses === "object"){
         Object.keys(data.courses).forEach(k => localStorage.setItem(k, JSON.stringify(data.courses[k])));
       }
-      if (Array.isArray(data.dispo)){ data.dispo.forEach(id => dispo.add(id)); sauverDispo(); }
+      if (Array.isArray(data.dispo)){ data.dispo.forEach(id => dispo.add(id)); salvarDispo(); }
+      if (Array.isArray(data.faites)){ const f = lireFaites(); data.faites.forEach(x => f.add(x)); sauverFaites(f); }
+      if (data.photos && typeof data.photos === "object"){ const p = lirePhotos(); Object.keys(data.photos).forEach(k => { p[k] = data.photos[k]; }); try { localStorage.setItem("photos-v1", JSON.stringify(p)); } catch(e){} }
       selFav.clear(); majCompteur(); rendreTout();
       alert("Données importées ✔");
     } catch(e){ alert("Import impossible : " + e.message); }
@@ -572,7 +758,7 @@ function rendreSemaine(){
         (r.origine ? '<span class="badge">' + esc(r.origine) + "</span>" : "") +
         (r.tags || []).map(t => '<span class="badge tag">' + esc(t) + "</span>").join("") +
         '<span class="badge cuisson">Cuisson : ' + r.cuisson + " min</span>" +
-      "</div></div>";
+      "</div>" + htmlFeteJour(d) + "</div>";
   }).join("");
   el.querySelectorAll("[data-voir]").forEach(b => b.addEventListener("click", () => {
     const r = getRecetteSemaine(jours[parseInt(b.dataset.voir, 10)]);
@@ -586,6 +772,10 @@ function rendreSemaine(){
     const d = jours[parseInt(sel.dataset.k, 10)];
     const s = lireSemaine(); s[cleSemaine(d)] = parseInt(sel.value, 10); sauverSemaine(s);
     rendreSemaine();
+  }));
+  el.querySelectorAll("[data-apercu-p]").forEach(b => b.addEventListener("click", () => {
+    const p = trouverPatisserie(b.dataset.apercuP);
+    if (p) ouvrirApercuPat(p);
   }));
   rendreCoursesSemaine();
 }
@@ -647,15 +837,24 @@ function exporterSemaine(){
 document.querySelectorAll(".onglet").forEach(b => b.addEventListener("click", () => { vue = b.dataset.vue; if (vue === "jour") dateSelectionnee = new Date(); rendreTout(); }));
 $("avant").addEventListener("click", () => { dateSelectionnee = ajouterJours(dateSelectionnee, -1); rendreTout(); });
 $("apres").addEventListener("click", () => { dateSelectionnee = ajouterJours(dateSelectionnee, 1); rendreTout(); });
-$("filtreIng").addEventListener("input", (ev) => { filtreDispo = ev.target.value; rendreDispo(); });
+$("filtreIng").addEventListener("input", (ev) => { filtreDispo = ev.target.value; rendreDispo(RECETTES, ""); });
 $("dispoTout").addEventListener("click", () => {
-  construireDispo().forEach(i => dispo.add(i.id));
-  sauverDispo(); rendreDispo(); rendreResultats();
+  construireDispo(RECETTES).forEach(i => dispo.add(i.id));
+  sauverDispo(); rendreDispo(RECETTES, ""); rendreResultats(RECETTES, "");
 });
 $("dispoRien").addEventListener("click", () => {
-  dispo.clear(); sauverDispo(); rendreDispo(); rendreResultats();
+  dispo.clear(); sauverDispo(); rendreDispo(RECETTES, ""); rendreResultats(RECETTES, "");
 });
-$("stricte").addEventListener("change", () => rendreResultats());
+$("stricte").addEventListener("change", () => rendreResultats(RECETTES, ""));
+$("filtreIngP").addEventListener("input", (ev) => { filtreDispoP = ev.target.value; rendreDispo(PATISSERIES, "P"); });
+$("dispoToutP").addEventListener("click", () => {
+  construireDispo(PATISSERIES).forEach(i => dispo.add(i.id));
+  sauverDispo(); rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P");
+});
+$("dispoRienP").addEventListener("click", () => {
+  dispo.clear(); sauverDispo(); rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P");
+});
+$("stricteP").addEventListener("change", () => rendreResultats(PATISSERIES, "P"));
 $("btnExport").addEventListener("click", exporterDonnees);
 $("fileImport").addEventListener("change", (ev) => {
   if (ev.target.files && ev.target.files[0]) importerDonnees(ev.target.files[0]);
@@ -686,10 +885,14 @@ function rendreTout(){
   $("vue-catalogue").classList.toggle("cache", vue !== "catalogue");
   $("vue-recherche").classList.toggle("cache", vue !== "recherche");
   $("vue-semaine").classList.toggle("cache", vue !== "semaine");
+  $("vue-livre").classList.toggle("cache", vue !== "livre");
+  $("vue-recherchePat").classList.toggle("cache", vue !== "recherchePat");
   if (vue === "jour"){ rendreBande(); rendreRecetteJour(); rendreCourses(); }
   if (vue === "favoris") rendreFavoris();
   if (vue === "catalogue") rendreCatalogue();
-  if (vue === "recherche"){ rendreDispo(); rendreResultats(); }
+  if (vue === "recherche"){ rendreDispo(RECETTES, ""); rendreResultats(RECETTES, ""); }
+  if (vue === "livre") rendreLivre();
+  if (vue === "recherchePat"){ rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P"); }
   if (vue === "semaine") rendreSemaine();
 }
 

@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f6b4f">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>La Recette du Jour — plat équilibré en 30 min de cuisson</title>
+<title>Rebake — La Recette du Jour & son livre de pâtisseries</title>
 <style>
   :root{
     --fond:#faf6ef;
@@ -262,13 +262,25 @@
 
   @media print{
     body{background:#fff}
-    header,.semaine,#vue-favoris,#vue-catalogue,#vue-recherche,#vue-semaine,#modale,footer,.actions,.lienDemain{display:none !important}
+    header,.semaine,#vue-favoris,#vue-catalogue,#vue-recherche,#vue-recherchePat,#vue-livre,#vue-semaine,#modale,footer,.actions,.lienDemain{display:none !important}
     #vue-jour .cache{display:none !important}
     .conteneur{padding:0}
     #courses .carte{box-shadow:none;border:none}
     .article input{accent-color:#000}
   }
 
+
+  /* Livre de pâtisseries, photos & fêtes */
+  .livre-haut{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .livre-haut h3{flex:1;min-width:200px}
+  .coche-livre{cursor:pointer;white-space:nowrap}
+  .livre-item.faite{opacity:.72}
+  .livre-item.faite h3 a{text-decoration:line-through}
+  .photo-recette{max-width:100%;max-height:320px;border-radius:12px;margin-top:10px;border:1px solid var(--bord);display:block}
+  .fete-jour{margin-top:10px;background:#fdf3e0;border:1px solid #f0d9bd;border-radius:10px;padding:8px 12px;font-size:.88rem}
+  .chip-fete{display:inline-block;background:#fff;border:1px solid var(--orange);color:var(--orange);border-radius:20px;padding:2px 10px;margin:2px 4px 0 6px;font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none}
+  .chip-fete:hover{background:var(--orange-fond)}
+  .pastille.fete{background:#f3e5f5;color:#7b1fa2}
 </style>
 </head>
 <body>
@@ -276,12 +288,14 @@
 <header>
   <h1>La Recette du Jour</h1>
   <p id="dateDuJour"></p>
-  <p>Un plat équilibré, cuisson &le; 30 min — courses à prévoir la veille, favoris et recherche par ingrédients.</p>
+  <p>Un plat équilibré, cuisson &le; 30 min — courses, favoris, recherche par ingrédients, semaine avec jours de fêtes, et un livre de pâtisseries avec tes photos.</p>
   <nav class="onglets">
     <button class="onglet actif" data-vue="jour">Aujourd'hui</button>
     <button class="onglet" data-vue="favoris">Favoris <span id="nbFav" class="compteur"></span></button>
     <button class="onglet" data-vue="catalogue">Catalogue</button>
     <button class="onglet" data-vue="recherche">Trouver une recette</button>
+    <button class="onglet" data-vue="livre">📖 Livre de pâtisseries</button>
+    <button class="onglet" data-vue="recherchePat">🔎 Trouver une pâtisserie</button>
     <button class="onglet" data-vue="semaine">Semaine</button>
   </nav>
 </header>
@@ -352,6 +366,36 @@
     </div>
   </section>
 
+  <section id="vue-livre" class="cache">
+    <div class="carte">
+      <h2>Mon livre de pâtisseries</h2>
+      <p class="sous-titre">Toutes les recettes de pâtisserie. Coche celles que tu as déjà faites, et ajoute une photo de ton résultat depuis la recette (bouton 📷).</p>
+      <div class="actions">
+        <label class="lbl-pers">Fête&nbsp;: <select id="filtreFete" class="selPers"></select></label>
+        <span class="progression" id="nbLivre"></span>
+      </div>
+      <div id="listeLivre"></div>
+    </div>
+  </section>
+
+  <section id="vue-recherchePat" class="cache">
+    <div class="carte">
+      <h2>Trouver une pâtisserie avec ce que j'ai</h2>
+      <p class="sous-titre">Coche les ingrédients dont tu disposes. Les basiques (huile, sel, poivre, eau) sont considérés comme toujours disponibles.</p>
+      <input type="search" id="filtreIngP" class="champ" placeholder="Filtrer un ingrédient (ex. chocolat, farine, œufs…)">
+      <div class="actions">
+        <button class="bouton" id="dispoToutP">Tout cocher</button>
+        <button class="bouton" id="dispoRienP">Tout décocher</button>
+        <label class="article"><input type="checkbox" id="stricteP"><span><b>Uniquement les pâtisseries réalisables</b> (aucun ingrédient manquant)</span></label>
+      </div>
+      <div id="dispoP"></div>
+    </div>
+    <div class="carte">
+      <h2>Résultats <span id="nbResultatsP" class="progression"></span></h2>
+      <div id="resultatsP"></div>
+    </div>
+  </section>
+
   <section id="vue-semaine" class="cache">
     <div class="carte">
       <h2>Préparer ma semaine</h2>
@@ -399,7 +443,38 @@ async function initApp(){
 }
 </script>
 <script>
-const RAYONS = {"legumes":"Fruits & légumes","viande":"Viande, poisson & œufs","cremerie":"Crèmerie & fromage","epicerie":"Épicerie","surgeles":"Surgelés","boulangerie":"Boulangerie"};
+const PATISSERIES = [
+{"rid":1001,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-galette-rois","nom":"Galette des rois à la frangipane","prep":25,"cuisson":35,"pers":8,"fetes":["epiphanie"],"astuce":"Laissez reposer la galette 30 min au réfrigérateur avant cuisson : la pâte sera plus croustillante. N'oubliez pas la fève !","ingredients":[{"id":"pate-feuilletee","qte":"2 rouleaux","nom":"pâte feuilletée","rayon":"surgeles"},{"id":"beurre","qte":"100 g","nom":"beurre doux","rayon":"cremerie"},{"id":"sucre-blanc","qte":"100 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"poudre-amandes","qte":"100 g","nom":"poudre d'amandes","rayon":"patisserie"},{"id":"oeufs","qte":"3","nom":"œufs","rayon":"viande"},{"id":"praline","qte":"2 c. à soupe","nom":"praliné en poudre","rayon":"patisserie"},{"id":"vanille","qte":"1 gousse","nom":"gousse de vanille","rayon":"epicerie"},{"id":"sel","qte":"","nom":"sel","rayon":"epicerie","base":true}],"etapes":["Sortez le beurre 30 min avant. Préchauffez le four à 180 °C.","Frangipane : fouettez le beurre pommade avec le sucre, ajoutez les œufs un à un, puis la poudre d'amandes, le praliné et les graines de vanille.","Étalez une pâte, garnissez de frangipane en laissant 2 cm de bord, glissez la fève.","Recouvrez de la seconde pâte, soudez les bords, dorez au jaune d'œuf et dessinez des motifs.","Enfournez 30 à 35 min. Servez tiède."]},
+{"rid":1002,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-crepes","nom":"Crêpes fines (Chandeleur)","prep":10,"cuisson":20,"pers":4,"fetes":["chandeleur"],"astuce":"Une pâte trop épaisse ? Ajoutez un peu de lait. Faites sauter la première crêpe : elle est toujours ratée !","ingredients":[{"id":"farine","qte":"250 g","nom":"farine","rayon":"epicerie"},{"id":"oeufs","qte":"4","nom":"œufs","rayon":"viande"},{"id":"lait","qte":"50 cl","nom":"lait","rayon":"cremerie"},{"id":"beurre","qte":"30 g","nom":"beurre fondu","rayon":"cremerie"},{"id":"sucre-blanc","qte":"1 c. à soupe","nom":"sucre","rayon":"epicerie"},{"id":"rhum","qte":"1 c. à soupe","nom":"rhum ambré (facultatif)","rayon":"epicerie"},{"id":"sel","qte":"1 pincée","nom":"sel","rayon":"epicerie","base":true}],"etapes":["Mélangez la farine, le sel, le sucre, faites un puits, ajoutez les œufs.","Versez le lait progressivement en fouettant pour éviter les grumeaux.","Ajoutez le beurre fondu et le rhum. Laissez reposer 30 min.","Faites cuire les crêpes à feu vif dans une poêle légèrement beurrée, 1 min par face.","Servez avec du sucre, de la confiture ou du chocolat fondu."]},
+{"rid":1003,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-beignets","nom":"Beignets de carnaval","prep":20,"cuisson":10,"pers":6,"fetes":["mardiGras"],"astuce":"La pâte doit être bien levée (elle double de volume). Égouttez les beignets sur du papier absorbant et saupoudrez de sucre glace encore chauds.","ingredients":[{"id":"farine","qte":"300 g","nom":"farine","rayon":"epicerie"},{"id":"levure-boulanger","qte":"10 g","nom":"levure de boulanger fraîche","rayon":"epicerie"},{"id":"lait","qte":"10 cl","nom":"lait tiède","rayon":"cremerie"},{"id":"oeufs","qte":"2","nom":"œufs","rayon":"viande"},{"id":"beurre","qte":"30 g","nom":"beurre","rayon":"cremerie"},{"id":"sucre-blanc","qte":"30 g","nom":"sucre","rayon":"epicerie"},{"id":"huile-friture","qte":"1 L","nom":"huile de friture","rayon":"epicerie"},{"id":"sucre-glace","qte":"50 g","nom":"sucre glace","rayon":"patisserie"},{"id":"sel","qte":"1 pincée","nom":"sel","rayon":"epicerie","base":true}],"etapes":["Délayez la levure dans le lait tiède avec une pincée de sucre. Laissez mousser 10 min.","Mélangez farine, sel, sucre, œufs et beurre ; ajoutez le lait levuré. Pétrissez 5 min.","Couvrez et laissez lever 1 h à température ambiante (la pâte double de volume).","Étalez sur 1 cm, découpez des ronds ou des losanges.","Faites frire 2 à 3 min de chaque côté dans l'huile chaude (180 °C).","Égouttez, saupoudrez généreusement de sucre glace."]},
+{"rid":1004,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-nid-paques","nom":"Nid de Pâques au chocolat","prep":20,"cuisson":15,"pers":6,"fetes":["paques","lundiPaques"],"astuce":"Pour un nid bien croquant, étalez le chocolat fondu en une fine couche et laissez prendre au réfrigérateur 15 min.","ingredients":[{"id":"chocolat-noir","qte":"200 g","nom":"chocolat noir à pâtisser","rayon":"patisserie"},{"id":"beurre","qte":"50 g","nom":"beurre","rayon":"cremerie"},{"id":"vermicelles","qte":"4 c. à soupe","nom":"vermicelles en chocolat","rayon":"patisserie"},{"id":"sucre-glace","qte":"2 c. à soupe","nom":"sucre glace","rayon":"patisserie"}],"etapes":["Faites fondre le chocolat avec le beurre au bain-marie.","Étalez finement sur une feuille de papier cuisson (cercle de 20 cm).","Parsemez de vermicelles et de sucre glace.","Laissez prendre 15 min au réfrigérateur, puis démoulez délicatement.","Servez en nid avec des petits œufs en sucre au centre."]},
+{"rid":1005,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-oeufs-chocolat","nom":"Œufs de Pâques en chocolat maison","prep":30,"cuisson":5,"pers":4,"fetes":["paques"],"astuce":"Tapotez doucement les moules pour chasser les bulles d'air : les coques seront lisses et brillantes.","ingredients":[{"id":"chocolat-noir","qte":"300 g","nom":"chocolat noir à pâtisser","rayon":"patisserie"},{"id":"chocolat-blanc","qte":"100 g","nom":"chocolat blanc (décor)","rayon":"patisserie"}],"etapes":["Faites fondre le chocolat noir au bain-marie (45 °C).","Versez dans des demi-moules en silicone ou des coquilles d'œufs en plastique alimentaire.","Retournez les moules pour vider l'excédent : il reste une coque fine.","Laissez cristalliser 10 min au réfrigérateur, démoulez.","Faites fondre le chocolat blanc et décorez les demi-œufs, puis assemblez-les."]},
+{"rid":1006,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-buche-noel","nom":"Bûche de Noël chocolat-noisette","prep":30,"cuisson":12,"pers":8,"fetes":["noel","saintSylvestre"],"astuce":"Enveloppez la génoise encore tiède dans un torchon humide : elle roulera sans casser.","ingredients":[{"id":"farine","qte":"100 g","nom":"farine","rayon":"epicerie"},{"id":"oeufs","qte":"4","nom":"œufs","rayon":"viande"},{"id":"sucre-blanc","qte":"100 g","nom":"sucre","rayon":"epicerie"},{"id":"chocolat-noir","qte":"100 g","nom":"chocolat noir","rayon":"patisserie"},{"id":"noisettes","qte":"80 g","nom":"noisettes torréfiées","rayon":"patisserie"},{"id":"beurre","qte":"50 g","nom":"beurre","rayon":"cremerie"},{"id":"creme","qte":"20 cl","nom":"crème liquide","rayon":"cremerie"},{"id":"sucre-glace","qte":"80 g","nom":"sucre glace","rayon":"patisserie"}],"etapes":["Préchauffez le four à 180 °C. Fouettez œufs et sucre au bain-marie jusqu'à 50 °C, puis montez au fouet jusqu'à refroidissement.","Ajoutez la farine tamisée, puis 50 g de chocolat fondu. Enfournez 10 à 12 min sur une plaque.","Déroulez la génoise, tartinez de ganache (chocolat + crème + noisettes concassées).","Roulez serré, filmez et réfrigérez 2 h.","Glacez de ganache restante, striez avec une fourchette, saupoudrez de sucre glace."]},
+{"rid":1007,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-sables-noel","nom":"Sablés de Noël","prep":15,"cuisson":12,"pers":6,"fetes":["noel"],"astuce":"Sablez la pâte : mélangez farine et beurre du bout des doigts sans trop travailler la pâte.","ingredients":[{"id":"farine","qte":"250 g","nom":"farine","rayon":"epicerie"},{"id":"beurre","qte":"125 g","nom":"beurre mou","rayon":"cremerie"},{"id":"sucre-blanc","qte":"100 g","nom":"sucre","rayon":"epicerie"},{"id":"oeufs","qte":"1","nom":"œuf","rayon":"viande"},{"id":"vanille","qte":"1 gousse","nom":"gousse de vanille","rayon":"epicerie"},{"id":"cannelle","qte":"1 c. à café","nom":"cannelle en poudre","rayon":"epicerie"},{"id":"amandes-effilees","qte":"30 g","nom":"amandes effilées (décor)","rayon":"patisserie"}],"etapes":["Préchauffez le four à 170 °C. Mélangez farine, sucre, cannelle.","Sablez le beurre mou du bout des doigts, ajoutez l'œuf et la vanille.","Formez une boule, filmez, réfrigérez 30 min.","Étalez sur 5 mm, découpez des formes (étoiles, sapins…).","Dorez, parsemez d'amandes effilées, enfournez 10 à 12 min (bords dorés)."]},
+{"rid":1008,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-pain-epices","nom":"Pain d'épices moelleux","prep":15,"cuisson":45,"pers":8,"fetes":["noel"],"astuce":"Encore meilleur le lendemain : enveloppez-le dans un film alimentaire, il se conserve une semaine.","ingredients":[{"id":"farine","qte":"250 g","nom":"farine","rayon":"epicerie"},{"id":"miel","qte":"200 g","nom":"miel liquide","rayon":"epicerie"},{"id":"beurre","qte":"50 g","nom":"beurre","rayon":"cremerie"},{"id":"lait","qte":"10 cl","nom":"lait","rayon":"cremerie"},{"id":"oeufs","qte":"1","nom":"œuf","rayon":"viande"},{"id":"levure-chimique","qte":"1 sachet","nom":"levure chimique","rayon":"epicerie"},{"id":"epices-pain-epices","qte":"1 c. à soupe","nom":"mélange d'épices à pain d'épices","rayon":"epicerie"},{"id":"cannelle","qte":"1 c. à café","nom":"cannelle","rayon":"epicerie"}],"etapes":["Préchauffez le four à 160 °C. Faites tiédir le miel avec le lait et le beurre.","Mélangez farine, levure, épices et cannelle. Ajoutez le miel tiède et l'œuf.","Versez dans un moule à cake beurré.","Enfournez 40 à 45 min (la lame d'un couteau doit ressortir sèche).","Laissez refroidir avant de trancher."]},
+{"rid":1009,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-tarte-tatin","nom":"Tarte tatin","prep":20,"cuisson":30,"pers":6,"astuce":"Caramelisez bien le sucre au fond du moule avant d'ajouter les pommes : c'est lui qui donne le goût.","ingredients":[{"id":"pate-brisee","qte":"1 rouleau","nom":"pâte brisée","rayon":"surgeles"},{"id":"pommes","qte":"6","nom":"pommes acidulées","rayon":"legumes"},{"id":"beurre","qte":"80 g","nom":"beurre","rayon":"cremerie"},{"id":"sucre-blanc","qte":"150 g","nom":"sucre","rayon":"epicerie"},{"id":"cannelle","qte":"1 c. à café","nom":"cannelle","rayon":"epicerie"}],"etapes":["Préchauffez le four à 180 °C. Épluchez et coupez les pommes en quartiers.","Dans un moule à tatin, faites fondre 50 g de beurre avec 100 g de sucre pour un caramel.","Disposez les pommes serrées, saupoudrez de cannelle, cuisez 10 min à feu doux.","Recouvrez de pâte brisée en rentrant les bords. Enfournez 25 à 30 min.","Laissez tiédir 5 min et retournez sur un plat de service."]},
+{"rid":1010,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-fondant-chocolat","nom":"Fondant au chocolat","prep":10,"cuisson":12,"pers":6,"astuce":"Le cœur doit rester coulant : sortez le gâteau quand le dessus est pris mais le centre encore tremblant.","ingredients":[{"id":"chocolat-noir","qte":"200 g","nom":"chocolat noir","rayon":"patisserie"},{"id":"beurre","qte":"100 g","nom":"beurre","rayon":"cremerie"},{"id":"oeufs","qte":"3","nom":"œufs","rayon":"viande"},{"id":"sucre-blanc","qte":"50 g","nom":"sucre","rayon":"epicerie"},{"id":"farine","qte":"1 c. à soupe","nom":"farine","rayon":"epicerie"}],"etapes":["Préchauffez le four à 200 °C. Faites fondre chocolat et beurre.","Fouettez œufs et sucre, ajoutez le chocolat fondu puis la farine.","Versez dans un moule beurré de 20 cm.","Enfournez 10 à 12 min. Le centre doit rester fondant.","Servez tiède, éventuellement avec une crème anglaise."]},
+{"rid":1011,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-brownies","nom":"Brownies aux noix","prep":10,"cuisson":25,"pers":8,"astuce":"Ne cuisez pas trop longtemps : le dessus doit être brillant et craquelé, l'intérieur humide.","ingredients":[{"id":"chocolat-noir","qte":"200 g","nom":"chocolat noir","rayon":"patisserie"},{"id":"beurre","qte":"120 g","nom":"beurre","rayon":"cremerie"},{"id":"sucre-blanc","qte":"150 g","nom":"sucre","rayon":"epicerie"},{"id":"oeufs","qte":"3","nom":"œufs","rayon":"viande"},{"id":"farine","qte":"80 g","nom":"farine","rayon":"epicerie"},{"id":"noix","qte":"80 g","nom":"cerneaux de noix","rayon":"epicerie"}],"etapes":["Préchauffez le four à 170 °C. Faites fondre chocolat et beurre.","Fouettez œufs et sucre, incorporez le chocolat, puis la farine et les noix.","Versez dans un moule carré beurré (20 cm).","Enfournez 20 à 25 min. Laissez refroidir avant de découper en carrés."]},
+{"rid":1012,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-cookies","nom":"Cookies aux pépites de chocolat","prep":10,"cuisson":12,"pers":8,"astuce":"Pour des cookies bien moelleux, sortez-les du four encore un peu mous : ils durciront en refroidissant.","ingredients":[{"id":"farine","qte":"250 g","nom":"farine","rayon":"epicerie"},{"id":"beurre","qte":"125 g","nom":"beurre mou","rayon":"cremerie"},{"id":"sucre-blanc","qte":"80 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"cassonade","qte":"50 g","nom":"cassonade","rayon":"epicerie"},{"id":"oeufs","qte":"1","nom":"œuf","rayon":"viande"},{"id":"levure-chimique","qte":"1 c. à café","nom":"levure chimique","rayon":"epicerie"},{"id":"pepites-chocolat","qte":"150 g","nom":"pépites de chocolat","rayon":"patisserie"},{"id":"vanille","qte":"1 c. à café","nom":"extrait de vanille","rayon":"epicerie"}],"etapes":["Préchauffez le four à 180 °C. Mélangez farines, levure, sucres.","Ajoutez le beurre mou, l'œuf et la vanille. Incorporez les pépites.","Formez des boules, aplatissez-les sur une plaque.","Enfournez 10 à 12 min (bords dorés, centre mou). Laissez refroidir sur une grille."]},
+{"rid":1013,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-quatre-quarts","nom":"Quatre-quarts breton","prep":10,"cuisson":45,"pers":8,"astuce":"Le nom vient des 4 ingrédients en quantités égales. Un classique, parfait avec du caramel au beurre salé.","ingredients":[{"id":"farine","qte":"150 g","nom":"farine","rayon":"epicerie"},{"id":"beurre","qte":"150 g","nom":"beurre salé","rayon":"cremerie"},{"id":"sucre-blanc","qte":"150 g","nom":"sucre","rayon":"epicerie"},{"id":"oeufs","qte":"3","nom":"œufs","rayon":"viande"},{"id":"levure-chimique","qte":"1 c. à café","nom":"levure chimique","rayon":"epicerie"}],"etapes":["Préchauffez le four à 160 °C. Fouettez beurre mou et sucre.","Ajoutez les œufs un à un, puis la farine et la levure.","Versez dans un moule à cake beurré. Enfournez 40 à 45 min.","Vérifiez la cuisson avec la lame d'un couteau. Laissez refroidir avant de trancher."]},
+{"rid":1014,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-gateau-yaourt","nom":"Gâteau au yaourt","prep":10,"cuisson":35,"pers":8,"astuce":"Mesurez les autres ingrédients avec le pot de yaourt vide : c'est la règle du gâteau au yaourt !","ingredients":[{"id":"yaourt","qte":"1 pot","nom":"yaourt nature","rayon":"cremerie"},{"id":"farine","qte":"2 pots","nom":"farine","rayon":"epicerie"},{"id":"sucre-blanc","qte":"1 pot","nom":"sucre","rayon":"epicerie"},{"id":"oeufs","qte":"2","nom":"œufs","rayon":"viande"},{"id":"huile","qte":"1/2 pot","nom":"huile neutre","rayon":"epicerie"},{"id":"levure-chimique","qte":"1 sachet","nom":"levure chimique","rayon":"epicerie"},{"id":"vanille","qte":"1 c. à café","nom":"extrait de vanille","rayon":"epicerie"}],"etapes":["Préchauffez le four à 180 °C. Videz le yaourt dans un saladier (gardez le pot).","Ajoutez 2 pots de farine, 1 pot de sucre, les œufs, l'huile, la levure et la vanille. Mélangez.","Versez dans un moule à cake beurré. Enfournez 30 à 35 min.","Laissez tiédir avant de démouler."]},
+{"rid":1015,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-madeleines","nom":"Madeleines","prep":10,"cuisson":12,"pers":8,"astuce":"Le choc thermique (pâte froide, four chaud) fait lever la bosse caractéristique des madeleines.","ingredients":[{"id":"farine","qte":"150 g","nom":"farine","rayon":"epicerie"},{"id":"beurre","qte":"100 g","nom":"beurre","rayon":"cremerie"},{"id":"sucre-blanc","qte":"100 g","nom":"sucre","rayon":"epicerie"},{"id":"oeufs","qte":"2","nom":"œufs","rayon":"viande"},{"id":"miel","qte":"1 c. à soupe","nom":"miel","rayon":"epicerie"},{"id":"levure-chimique","qte":"1 c. à café","nom":"levure chimique","rayon":"epicerie"},{"id":"citron","qte":"1","nom":"zeste d'un citron","rayon":"legumes"}],"etapes":["Préchauffez le four à 200 °C. Faites fondre le beurre.","Fouettez œufs, sucre et miel, ajoutez la farine, la levure, le zeste et le beurre fondu.","Réfrigérez la pâte 30 min (la bosse se formera mieux).","Beurrez les moules à madeleines, remplissez aux 3/4.","Enfournez 10 à 12 min jusqu'à ce que les bords soient dorés. Démoulez tiède."]},
+{"rid":1016,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-financiers","nom":"Financiers","prep":10,"cuisson":15,"pers":6,"astuce":"Faites brunir le beurre (beurre noisette) à la poêle avant de l'incorporer : les financiers seront encore plus parfumés.","ingredients":[{"id":"beurre","qte":"100 g","nom":"beurre","rayon":"cremerie"},{"id":"poudre-amandes","qte":"80 g","nom":"poudre d'amandes","rayon":"patisserie"},{"id":"sucre-glace","qte":"80 g","nom":"sucre glace","rayon":"patisserie"},{"id":"farine","qte":"40 g","nom":"farine","rayon":"epicerie"},{"id":"blancs-oeufs","qte":"4","nom":"blancs d'œufs","rayon":"viande"},{"id":"vanille","qte":"1 c. à café","nom":"extrait de vanille","rayon":"epicerie"}],"etapes":["Préchauffez le four à 180 °C. Faites chauffer le beurre jusqu'à ce qu'il sente la noisette, puis filtrez.","Mélangez poudre d'amandes, sucre glace et farine. Ajoutez les blancs et la vanille.","Incorporez le beurre noisette tiédi. Remplissez des petits moules beurrés.","Enfournez 12 à 15 min. Démoulez tiède."]},
+{"rid":1017,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-clafoutis","nom":"Clafoutis aux cerises","prep":10,"cuisson":40,"pers":6,"astuce":"Traditionnellement on garde les noyaux des cerises : ils parfument le clafoutis à la cuisson.","ingredients":[{"id":"oeufs","qte":"4","nom":"œufs","rayon":"viande"},{"id":"farine","qte":"100 g","nom":"farine","rayon":"epicerie"},{"id":"lait","qte":"40 cl","nom":"lait","rayon":"cremerie"},{"id":"sucre-blanc","qte":"100 g","nom":"sucre","rayon":"epicerie"},{"id":"beurre","qte":"30 g","nom":"beurre","rayon":"cremerie"},{"id":"cerises","qte":"500 g","nom":"cerises fraîches","rayon":"legumes"},{"id":"vanille","qte":"1 gousse","nom":"gousse de vanille","rayon":"epicerie"},{"id":"sucre-glace","qte":"1 c. à soupe","nom":"sucre glace (service)","rayon":"patisserie"}],"etapes":["Préchauffez le four à 180 °C. Beurrez un plat à gratin.","Fouettez œufs et sucre, ajoutez la farine, puis le lait et la vanille.","Disposez les cerises dans le plat, versez l'appareil par-dessus.","Enfournez 35 à 40 min : le clafoutis doit être doré et gonflé.","Servez tiède, saupoudré de sucre glace."]},
+{"rid":1018,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-tarte-citron","nom":"Tarte au citron meringuée","prep":20,"cuisson":25,"pers":6,"astuce":"Pour une meringue bien ferme, montez les blancs en neige ferme avec le sucre glace ajouté progressivement.","ingredients":[{"id":"pate-sablee","qte":"1 rouleau","nom":"pâte sablée","rayon":"surgeles"},{"id":"citron","qte":"3","nom":"citrons (jus + zeste)","rayon":"legumes"},{"id":"oeufs","qte":"3","nom":"œufs","rayon":"viande"},{"id":"beurre","qte":"100 g","nom":"beurre","rayon":"cremerie"},{"id":"sucre-blanc","qte":"150 g","nom":"sucre","rayon":"epicerie"},{"id":"blancs-oeufs","qte":"2","nom":"blancs d'œufs (meringue)","rayon":"viande"},{"id":"sucre-glace","qte":"50 g","nom":"sucre glace (meringue)","rayon":"patisserie"}],"etapes":["Préchauffez le four à 180 °C. Foncez le moule de pâte sablée, piquez le fond, cuisez 15 min à blanc.","Crème au citron : fouettez œufs, sucre, jus et zeste des citrons. Cuisez à feu doux en remuant jusqu'à épaississement. Hors du feu, ajoutez le beurre.","Versez sur le fond de tarte précuit. Laissez refroidir.","Meringue : montez les blancs en neige avec le sucre glace. Étalez sur la tarte.","Dorez 5 min au four grill (ou au chalumeau)."]},
+{"rid":1019,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-fraisier","nom":"Fraisier","prep":30,"cuisson":15,"pers":8,"astuce":"Montez le fraisier dans un cercle à pâtisserie pour des bords nets ; retirez le cercle au moment de servir.","ingredients":[{"id":"farine","qte":"150 g","nom":"farine","rayon":"epicerie"},{"id":"oeufs","qte":"4","nom":"œufs","rayon":"viande"},{"id":"sucre-blanc","qte":"100 g","nom":"sucre","rayon":"epicerie"},{"id":"fraises","qte":"500 g","nom":"fraises","rayon":"legumes"},{"id":"creme","qte":"30 cl","nom":"crème liquide entière","rayon":"cremerie"},{"id":"mascarpone","qte":"250 g","nom":"mascarpone","rayon":"cremerie"},{"id":"sucre-glace","qte":"100 g","nom":"sucre glace","rayon":"patisserie"},{"id":"vanille","qte":"1 gousse","nom":"gousse de vanille","rayon":"epicerie"}],"etapes":["Préchauffez le four à 180 °C. Fouettez œufs et sucre, ajoutez la farine. Enfournez 12 à 15 min (génoise).","Coupez la génoise en deux disques. Réservez.","Crème : fouettez crème, mascarpone, sucre glace et vanille en chantilly ferme.","Montez : disque de génoise, crème, fraises en morceaux, crème, second disque.","Recouvrez entièrement de crème, décorez de fraises entières. Réfrigérez 2 h."]},
+{"rid":1020,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-kouign-amann","nom":"Kouign-amann","prep":20,"cuisson":35,"pers":8,"astuce":"Le kouign-amann se déguste tiède. Le feuilletage demande plusieurs tours de pâte avec du beurre entre chaque couche.","ingredients":[{"id":"pate-feuilletee","qte":"1 rouleau","nom":"pâte feuilletée","rayon":"surgeles"},{"id":"beurre","qte":"200 g","nom":"beurre salé demi-sel","rayon":"cremerie"},{"id":"sucre-blanc","qte":"150 g","nom":"sucre","rayon":"epicerie"}],"etapes":["Préchauffez le four à 180 °C. Étalez la pâte feuilletée.","Parsemez de sucre et de morceaux de beurre sur toute la surface. Repliez en portefeuille.","Recommencez l'opération 2 fois (3 tours au total).","Rabattez en un carré épais, aplatissez légèrement.","Enfournez 30 à 35 min jusqu'à belle coloration caramélisée. Servez tiède."]},
+{"rid":1021,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-millefeuille","nom":"Millefeuille express","prep":15,"cuisson":15,"pers":6,"astuce":"Pour des parts bien nettes, réfrigérez le millefeuille 30 min avant de le découper avec un couteau bien aiguisé.","ingredients":[{"id":"pate-feuilletee","qte":"1 rouleau","nom":"pâte feuilletée","rayon":"surgeles"},{"id":"lait","qte":"50 cl","nom":"lait","rayon":"cremerie"},{"id":"jaunes-oeufs","qte":"4","nom":"jaunes d'œufs","rayon":"viande"},{"id":"sucre-blanc","qte":"80 g","nom":"sucre","rayon":"epicerie"},{"id":"farine","qte":"40 g","nom":"farine","rayon":"epicerie"},{"id":"vanille","qte":"1 gousse","nom":"gousse de vanille","rayon":"epicerie"},{"id":"sucre-glace","qte":"150 g","nom":"sucre glace (glaçage)","rayon":"patisserie"}],"etapes":["Préchauffez le four à 200 °C. Découpez 3 rectangles de pâte, piquez-les, cuisez 12 à 15 min entre deux plaques.","Crème pâtissière : faites bouillir le lait avec la vanille. Fouettez jaunes, sucre et farine, versez le lait bouillant, recuisez 2 min. Refroidissez.","Glaçage : mélangez sucre glace avec un peu d'eau pour obtenir une pâte lisse.","Montez : pâte, crème, pâte, crème, pâte. Glacez le dessus et striez au couteau."]},
+{"rid":1022,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-choux","nom":"Petits choux à la crème","prep":20,"cuisson":25,"pers":8,"astuce":"Ne mettez jamais de levure dans la pâte à choux : c'est la vapeur d'eau qui fait gonfler les choux.","ingredients":[{"id":"farine","qte":"125 g","nom":"farine","rayon":"epicerie"},{"id":"beurre","qte":"80 g","nom":"beurre","rayon":"cremerie"},{"id":"oeufs","qte":"4","nom":"œufs","rayon":"viande"},{"id":"eau","qte":"25 cl","nom":"eau","rayon":"epicerie","base":true},{"id":"sel","qte":"1 pincée","nom":"sel","rayon":"epicerie","base":true},{"id":"sucre-blanc","qte":"1 pincée","nom":"sucre","rayon":"epicerie"},{"id":"creme","qte":"30 cl","nom":"crème liquide entière","rayon":"cremerie"},{"id":"sucre-glace","qte":"30 g","nom":"sucre glace","rayon":"patisserie"}],"etapes":["Préchauffez le four à 180 °C. Portez à ébullition eau, beurre, sel et sucre.","Hors du feu, versez la farine d'un coup et mélangez vivement jusqu'à obtenir une boule qui se détache.","Remettez sur feu doux 1 min pour dessécher la pâte, laissez tiédir.","Incorporez les œufs un à un en travaillant bien la pâte.","Dressez des petits tas sur une plaque. Enfournez 20 à 25 min sans ouvrir le four.","Garnissez de crème fouettée sucrée une fois les choux refroidis."]},
+{"rid":1023,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-tropezienne","nom":"Tarte tropézienne","prep":30,"cuisson":20,"pers":8,"astuce":"La brioche doit être bien levée avant cuisson : elle doit doubler de volume, comptez 1 h à 1 h 30.","ingredients":[{"id":"farine","qte":"300 g","nom":"farine","rayon":"epicerie"},{"id":"levure-boulanger","qte":"10 g","nom":"levure de boulanger","rayon":"epicerie"},{"id":"lait","qte":"10 cl","nom":"lait tiède","rayon":"cremerie"},{"id":"oeufs","qte":"2","nom":"œufs","rayon":"viande"},{"id":"beurre","qte":"80 g","nom":"beurre","rayon":"cremerie"},{"id":"sucre-blanc","qte":"80 g","nom":"sucre","rayon":"epicerie"},{"id":"creme","qte":"30 cl","nom":"crème liquide","rayon":"cremerie"},{"id":"sucre-perle","qte":"2 c. à soupe","nom":"sucre perlé","rayon":"patisserie"},{"id":"vanille","qte":"1 gousse","nom":"gousse de vanille","rayon":"epicerie"}],"etapes":["Délayez la levure dans le lait tiède. Mélangez farine, sucre, œufs, beurre et levure. Pétrissez 10 min.","Laissez lever 1 h à couvert. Dégazez, formez une boule aplatie.","Préchauffez le four à 180 °C, enfournez 15 à 20 min. Laissez refroidir.","Fendez la brioche en deux, garnissez généreusement de crème fouettée vanillée.","Refermez, saupoudrez de sucre perlé."]},
+{"rid":1024,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-canneles","nom":"Canelés de Bordeaux","prep":15,"cuisson":50,"pers":8,"astuce":"Pour une croûte bien caramélisée, la pâte doit reposer 24 h au réfrigérateur (idéal). Cuisson dans des moules en cuivre si possible.","ingredients":[{"id":"farine","qte":"250 g","nom":"farine","rayon":"epicerie"},{"id":"lait","qte":"50 cl","nom":"lait","rayon":"cremerie"},{"id":"beurre","qte":"50 g","nom":"beurre","rayon":"cremerie"},{"id":"oeufs","qte":"2","nom":"œufs + 2 jaunes","rayon":"viande"},{"id":"sucre-blanc","qte":"200 g","nom":"sucre","rayon":"epicerie"},{"id":"rhum","qte":"5 cl","nom":"rhum","rayon":"epicerie"},{"id":"vanille","qte":"1 gousse","nom":"gousse de vanille","rayon":"epicerie"}],"etapes":["Faites bouillir le lait avec la vanille et le beurre. Laissez tiédir.","Fouettez farine, sucre, œufs, jaunes, rhum. Versez le lait tiède. Mélangez.","Laissez reposer 24 h au réfrigérateur (minimum 2 h).","Préchauffez le four à 200 °C. Remplissez les moules aux 2/3.","Enfournez 45 à 50 min : croûte noire et brillante, cœur fondant."]},
+{"rid":1025,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-moelleux-citron","nom":"Moelleux au citron","prep":10,"cuisson":20,"pers":6,"astuce":"Imbibez les moelleux encore tièdes d'un sirop de citron (jus + sucre chauffés) : ils seront encore plus fondants.","ingredients":[{"id":"farine","qte":"100 g","nom":"farine","rayon":"epicerie"},{"id":"sucre-blanc","qte":"100 g","nom":"sucre","rayon":"epicerie"},{"id":"beurre","qte":"100 g","nom":"beurre fondu","rayon":"cremerie"},{"id":"oeufs","qte":"3","nom":"œufs","rayon":"viande"},{"id":"citron","qte":"2","nom":"citrons (jus + zeste)","rayon":"legumes"},{"id":"levure-chimique","qte":"1 c. à café","nom":"levure chimique","rayon":"epicerie"}],"etapes":["Préchauffez le four à 180 °C. Fouettez œufs et sucre.","Ajoutez le beurre fondu, le jus et le zeste des citrons, puis la farine et la levure.","Versez dans un moule beurré (20 cm). Enfournez 18 à 20 min.","Laissez tiédir, démoulez. Glacez éventuellement de sucre glace + jus de citron."]},
+{"rid":1026,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-tarte-pommes","nom":"Tarte aux pommes fine","prep":15,"cuisson":30,"pers":6,"astuce":"Badigeonnez la tarte de confiture d'abricots chaude à la sortie du four : elle sera brillante comme chez le boulanger.","ingredients":[{"id":"pate-brisee","qte":"1 rouleau","nom":"pâte brisée","rayon":"surgeles"},{"id":"pommes","qte":"5","nom":"pommes","rayon":"legumes"},{"id":"beurre","qte":"50 g","nom":"beurre","rayon":"cremerie"},{"id":"sucre-blanc","qte":"80 g","nom":"sucre","rayon":"epicerie"},{"id":"confiture","qte":"2 c. à soupe","nom":"confiture d'abricots","rayon":"epicerie"},{"id":"cannelle","qte":"1 c. à café","nom":"cannelle","rayon":"epicerie"}],"etapes":["Préchauffez le four à 180 °C. Foncez un moule à tarte de pâte brisée.","Épluchez et coupez les pommes en lamelles fines, disposez-les en rosace.","Parsemez de sucre, de noisettes de beurre et de cannelle.","Enfournez 25 à 30 min. À la sortie, badigeonnez de confiture chaude."]},
+{"rid":1027,"type":"patisserie","origine":"France","tags":["pâtisserie"],"pid":"p-crumble","nom":"Crumble aux pommes","prep":10,"cuisson":30,"pers":6,"astuce":"Ajoutez une poignée de poudre d'amandes dans le crumble : il sera plus doré et parfumé.","ingredients":[{"id":"pommes","qte":"6","nom":"pommes","rayon":"legumes"},{"id":"farine","qte":"150 g","nom":"farine","rayon":"epicerie"},{"id":"beurre","qte":"100 g","nom":"beurre froid en dés","rayon":"cremerie"},{"id":"cassonade","qte":"80 g","nom":"cassonade","rayon":"epicerie"},{"id":"cannelle","qte":"1 c. à café","nom":"cannelle","rayon":"epicerie"},{"id":"poudre-amandes","qte":"50 g","nom":"poudre d'amandes","rayon":"patisserie"}],"etapes":["Préchauffez le four à 180 °C. Épluchez et coupez les pommes en dés, disposez-les dans un plat beurré.","Pâte à crumble : sablez du bout des doigts farine, cassonade, poudre d'amandes et beurre jusqu'à obtenir une pâte granuleuse.","Émiettez cette pâte sur les pommes.","Enfournez 30 min jusqu'à ce que le dessus soit bien doré. Servez tiède avec de la crème."]}
+];
+
+
+const RAYONS = {"legumes":"Fruits & légumes","viande":"Viande, poisson & œufs","cremerie":"Crèmerie & fromage","epicerie":"Épicerie","surgeles":"Surgelés","boulangerie":"Boulangerie","patisserie":"Pâtisserie"};
 const CATALOG = {"poulet-blanc":["blancs de poulet","viande","4","poulet"],"poulet-cuisse":["cuisses de poulet","viande","4","poulet"],"poulet-emince":["poulet émincé","viande","500 g","poulet"],"dinde":["escalopes de dinde","viande","4","dinde"],"boeuf-emince":["bœuf émincé","viande","400 g","bœuf"],"boeuf-hache":["bœuf haché","viande","400 g","bœuf haché"],"porc-cotes":["côtes de porc","viande","4","porc"],"porc-emince":["échine de porc émincée","viande","500 g","porc"],"saucisses":["saucisses de volaille","viande","4","saucisses"],"merguez":["merguez","viande","4","merguez"],"veau":["escalopes de veau","viande","4","veau"],"agneau":["côtelettes d'agneau","viande","8","agneau"],"magret":["magret de canard","viande","2","magret de canard"],"lardons":["lardons","viande","150 g","lardons"],"jambon":["tranches de jambon blanc","viande","4","jambon"],"saumon":["pavés de saumon","viande","4","saumon"],"saumon-fume":["saumon fumé","viande","4 tranches","saumon fumé"],"cabillaud":["filets de cabillaud","viande","4","cabillaud"],"lieu":["filets de lieu noir","viande","4","lieu noir"],"thon":["steaks de thon frais","viande","4","thon"],"crevettes":["crevettes décortiquées","viande","400 g","crevettes"],"moules":["moules","viande","1 kg","moules"],"saint-jacques":["noix de Saint-Jacques","viande","400 g","Saint-Jacques"],"oeufs":["œufs","viande","6","œufs"],"tofu":["tofu ferme","cremerie","400 g","tofu"],"riz":["riz basmati","epicerie","250 g","riz"],"riz-risotto":["riz à risotto","epicerie","300 g","riz à risotto"],"pates":["pâtes (penne ou fusilli)","epicerie","400 g","pâtes"],"pates-completes":["pâtes complètes","epicerie","400 g","pâtes complètes"],"spaghetti":["spaghetti","epicerie","400 g","spaghetti"],"nouilles":["nouilles chinoises","epicerie","250 g","nouilles"],"nouilles-riz":["nouilles de riz","epicerie","250 g","nouilles de riz"],"gnocchi":["gnocchi frais","epicerie","500 g","gnocchi"],"semoule":["semoule","epicerie","300 g","semoule"],"quinoa":["quinoa","epicerie","250 g","quinoa"],"boulgour":["boulgour","epicerie","250 g","boulgour"],"polenta":["polenta","epicerie","250 g","polenta"],"pommes-terre":["pommes de terre","legumes","1 kg","pommes de terre"],"patate-douce":["patates douces","legumes","800 g","patates douces"],"pain":["pain","boulangerie","1 baguette","pain"],"courgette":["courgettes","legumes","3","courgettes"],"aubergine":["aubergines","legumes","2","aubergines"],"poivron":["poivrons","legumes","2","poivrons"],"tomate":["tomates","legumes","4","tomates"],"tomate-cerise":["tomates cerises","legumes","500 g","tomates cerises"],"carotte":["carottes","legumes","3","carottes"],"brocoli":["brocoli","legumes","1","brocoli"],"chou-fleur":["chou-fleur","legumes","1","chou-fleur"],"epinard":["épinards frais","legumes","300 g","épinards"],"haricot-vert":["haricots verts","legumes","400 g","haricots verts"],"champignon":["champignons de Paris","legumes","300 g","champignons"],"oignon":["oignons","legumes","2","oignons"],"ail":["gousses d'ail","legumes","3","ail"],"echalote":["échalotes","legumes","2","échalotes"],"salade":["salade verte","legumes","1","salade"],"concombre":["concombre","legumes","1","concombre"],"fenouil":["fenouil","legumes","2","fenouil"],"asperge":["asperges vertes","legumes","1 botte","asperges"],"petits-pois":["petits pois surgelés","surgeles","300 g","petits pois"],"mais":["maïs en boîte","epicerie","1 boîte","maïs"],"celeri":["branches de céleri","legumes","2","céleri"],"potimarron":["potimarron","legumes","1/2","potimarron"],"poireau":["poireaux","legumes","2","poireaux"],"betterave":["betteraves cuites","epicerie","1 paquet","betteraves"],"avocat":["avocats","legumes","2","avocat"],"germes-soja":["germes de soja","legumes","150 g","germes de soja"],"aneth":["aneth frais","legumes","1 petite botte","aneth"],"persil":["persil plat","legumes","1 petite botte","persil"],"basilic":["basilic frais","legumes","1 petite botte","basilic"],"coriandre":["coriandre fraîche","legumes","1 petite botte","coriandre"],"ciboulette":["ciboulette","legumes","1 botte","ciboulette"],"gingembre":["gingembre frais","legumes","1 morceau","gingembre"],"thym":["thym frais","legumes","1 branche","thym"],"beurre":["beurre","cremerie","30 g","beurre"],"creme":["crème liquide","cremerie","20 cl","crème"],"lait":["lait","cremerie","25 cl","lait"],"mozzarella":["mozzarella","cremerie","2 boules","mozzarella"],"parmesan":["parmesan râpé","cremerie","50 g","parmesan"],"chevre":["fromage de chèvre frais","cremerie","1 bûche","chèvre"],"comte":["comté râpé","cremerie","100 g","comté"],"yaourt":["yaourt nature","cremerie","2","yaourt"],"huile":["huile d'olive","epicerie","",null,true],"sel":["sel","epicerie","",null,true],"poivre":["poivre","epicerie","",null,true],"eau":["eau","epicerie","",null,true],"soja":["sauce soja","epicerie","3 c. à soupe","sauce soja"],"sesame":["huile de sésame","epicerie","1 c. à café","huile de sésame"],"lait-coco":["lait de coco","epicerie","40 cl","lait de coco"],"tomate-concentree":["tomate concentrée","epicerie","1 c. à soupe","tomate concentrée"],"tomates-pellees":["tomates pelées en boîte","epicerie","1 boîte","tomates pelées"],"tomates-concassees":["tomates concassées en boîte","epicerie","1 boîte","tomates concassées"],"curry":["curry en poudre","epicerie","2 c. à soupe","curry"],"curcuma":["curcuma","epicerie","1 c. à café","curcuma"],"cumin":["cumin","epicerie","1 c. à café","cumin"],"paprika":["paprika fumé","epicerie","1 c. à café","paprika"],"piment":["piment doux","epicerie","1 c. à café","piment"],"herbes":["herbes de Provence","epicerie","2 c. à café","herbes de Provence"],"olives":["olives dénoyautées","epicerie","100 g","olives"],"capres":["câpres","epicerie","1 c. à soupe","câpres"],"moutarde":["moutarde","epicerie","2 c. à soupe","moutarde"],"vinaigre":["vinaigre","epicerie","1 c. à soupe","vinaigre"],"miel":["miel","epicerie","1 c. à soupe","miel"],"bouillon":["bouillon de légumes en cube","epicerie","1 cube","bouillon"],"chapelure":["chapelure","epicerie","4 c. à soupe","chapelure"],"cacahuetes":["cacahuètes non salées","epicerie","50 g","cacahuètes"],"sucre":["sucre roux","epicerie","1 c. à soupe","sucre roux"],"gingembre-poudre":["gingembre en poudre","epicerie","1 c. à café","gingembre en poudre"],"muscade":["muscade râpée","epicerie","1 pincée","muscade"],"origan":["origan séché","epicerie","1 c. à café","origan"],"lentilles":["lentilles corail","epicerie","300 g","lentilles corail"],"pois-chiches":["pois chiches en boîte","epicerie","2 boîtes","pois chiches"],"haricots-rouges":["haricots rouges en boîte","epicerie","2 boîtes","haricots rouges"],"thon-boite":["thon en boîte","epicerie","2 boîtes","thon"],"pate-feuilletee":["pâte feuilletée","surgeles","1 rouleau","pâte feuilletée"],"pate-brisee":["pâte brisée","surgeles","1 rouleau","pâte brisée"],"citron":["citron","legumes","2","citron"],"citron-vert":["citrons verts","legumes","2","citrons verts"],"chou":["chou vert","legumes","1/2","chou"],"colombo":["épice colombo","epicerie","2 c. à soupe","colombo"],"farine":["farine","epicerie","4 c. à soupe","farine"],"choucroute":["choucroute","epicerie","500 g","choucroute"],"sarrasin":["sarrasin (kasza)","epicerie","300 g","sarrasin"],"fromage-frire":["fromage à frire (type hermelín)","cremerie","4","fromage à frire"],"mayonnaise":["mayonnaise","epicerie","3 c. à soupe","mayonnaise"],"fromage-blanc":["fromage blanc (tvorog)","cremerie","400 g","fromage blanc"],"noix":["cerneaux de noix","epicerie","80 g","noix"],"cornichons":["cornichons","epicerie","6","cornichons"]};
 
 ;
@@ -409,11 +484,12 @@ const CATALOG = {"poulet-blanc":["blancs de poulet","viande","4","poulet"],"poul
 /* Données fournies par le script précédent : CATALOG, RAYONS, RECETTES (chaque recette a un rid) */
 
 const UN_JOUR = 86400000;
-const RAYON_ORDRE = ["legumes", "viande", "cremerie", "epicerie", "surgeles", "boulangerie"];
+const RAYON_ORDRE = ["legumes", "viande", "cremerie", "epicerie", "surgeles", "boulangerie", "patisserie"];
 
 let dateSelectionnee = new Date();
 let vue = "jour";
 let filtreDispo = "";
+let filtreDispoP = "";
 let selFav = new Set();
 let dispo = lireDispo();
 let pers = parseInt(localStorage.getItem("pers-v1"), 10) || 4;
@@ -528,15 +604,19 @@ function devinerRayon(nom){
 }
 /* ---------- rendu d'une carte recette ---------- */
 function htmlBadges(r){
+  const pat = r.type === "patisserie";
   return '<div class="badges">' +
     '<span class="badge">Préparation : ' + r.prep + ' min</span>' +
-    '<span class="badge cuisson">Cuisson : ' + r.cuisson + ' min (≤ 30 min)</span>' +
-    '<span class="badge">Équilibré</span>' +
+    '<span class="badge cuisson">Cuisson : ' + r.cuisson + ' min' + (pat ? "" : " (≤ 30 min)") + '</span>' +
+    (pat ? '<span class="badge">Pâtisserie</span>' : '<span class="badge">Équilibré</span>') +
     '<span class="badge">' + (r.pers || 4) + ' pers.</span></div>';
 }
+
 function htmlRecette(r, opts){
   opts = opts || {};
   const fav = estFavori(r);
+  const cle = cleFav(r);
+  const photo = lirePhoto(cle);
   return (opts.modale ? '<button class="fermer" data-fermer title="Fermer">✕</button>' : "") +
     "<h2>" + esc(r.nom) + "</h2>" +
     '<div class="sous-titre">' +
@@ -546,7 +626,7 @@ function htmlRecette(r, opts){
     htmlTags(r) +
     '<div class="actions">' +
       htmlSelectPers() +
-      '<button class="bouton etoile' + (fav ? " actif" : "") + '" data-fav="' + esc(cleFav(r)) + '">' +
+      '<button class="bouton etoile' + (fav ? " actif" : "") + '" data-fav="' + esc(cle) + '">' +
         (fav ? "★ Retirer des favoris" : "☆ Ajouter aux favoris") + "</button>" +
       '<a class="bouton" target="_blank" rel="noopener noreferrer" href="https://www.marmiton.org/recettes/recherche.aspx?aqt=' + encodeURIComponent(r.nom.split(",")[0].trim()) + '">🔎 Voir sur Marmiton</a>' +
       (opts.editable ? '<div class="rand-groupe" title="Choisis une origine et un thème, puis tire un plat au hasard">' + htmlRandFiltres() + '<button class="bouton primaire" id="btnRandom">🎲 Plat aléatoire</button></div>' : "") +
@@ -556,8 +636,15 @@ function htmlRecette(r, opts){
       r.ingredients.map(i => "<li>" + qteHtml(i, r) + esc(i.nom) + "</li>").join("") +
     "</ul>" +
     "<h3>Préparation</h3><ol class='etapes'>" + r.etapes.map(e => "<li>" + esc(e) + "</li>").join("") + "</ol>" +
-    (r.astuce ? '<div class="astuce"><b>Astuce :</b> ' + esc(r.astuce) + "</div>" : "");
+    (r.astuce ? '<div class="astuce"><b>Astuce :</b> ' + esc(r.astuce) + "</div>" : "") +
+    "<h3>Ma photo du résultat</h3>" +
+    (photo ? '<img class="photo-recette" src="' + photo + '" alt="Mon résultat final">' : '<p class="vide">Aucune photo pour le moment.</p>') +
+    '<div class="actions">' +
+      '<label class="bouton" style="cursor:pointer">📷 ' + (photo ? "Changer la photo" : "Ajouter une photo de mon résultat") + '<input type="file" accept="image/*" hidden data-photo-input="' + esc(cle) + '"></label>' +
+      (photo ? '<button class="bouton danger" data-photo-suppr="' + esc(cle) + '">Supprimer la photo</button>' : "") +
+    "</div>";
 }
+
 function tirerAleatoire(d){
   const o = localStorage.getItem("rand-origine") || "";
   const t = localStorage.getItem("rand-tag") || "";
@@ -587,6 +674,169 @@ function bindCarte(container, r, opts){
     else rendreTout();
   }));
   container.querySelectorAll("[data-fermer]").forEach(b => b.addEventListener("click", fermerModale));
+  container.querySelectorAll("[data-photo-input]").forEach(inp => inp.addEventListener("change", (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (f) ajouterPhoto(ev.target.dataset.photoInput, f, () => {
+      if (opts && opts.modale && lastApercu) ouvrirApercu(lastApercu.r, lastApercu.source);
+      else rendreTout();
+    });
+    ev.target.value = "";
+  }));
+  container.querySelectorAll("[data-photo-suppr]").forEach(b => b.addEventListener("click", () => {
+    supprimerPhoto(b.dataset.photoSuppr);
+    if (opts && opts.modale && lastApercu) ouvrirApercu(lastApercu.r, lastApercu.source);
+    else rendreTout();
+  }));
+}
+
+/* ---------- livre de pâtisseries, photos & fêtes ---------- */
+
+function lireFaites(){ try { return new Set(JSON.parse(localStorage.getItem("livre-faites-v1") || "[]")); } catch(e){ return new Set(); } }
+function sauverFaites(f){ try { localStorage.setItem("livre-faites-v1", JSON.stringify(Array.from(f))); } catch(e){} }
+function estFaite(pid){ return lireFaites().has(pid); }
+function toggleFaite(pid){ const f = lireFaites(); if (f.has(pid)) f.delete(pid); else f.add(pid); sauverFaites(f); }
+
+function lirePhotos(){ try { return JSON.parse(localStorage.getItem("photos-v1") || "{}"); } catch(e){ return {}; } }
+function lirePhoto(cle){ return lirePhotos()[cle] || null; }
+function sauverPhoto(cle, dataUrl){ const p = lirePhotos(); p[cle] = dataUrl; try { localStorage.setItem("photos-v1", JSON.stringify(p)); return true; } catch(e){ return false; } }
+function supprimerPhoto(cle){ const p = lirePhotos(); delete p[cle]; try { localStorage.setItem("photos-v1", JSON.stringify(p)); } catch(e){} }
+function ajouterPhoto(cle, file, apres){
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 900;
+      const ratio = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * ratio));
+      const h = Math.max(1, Math.round(img.height * ratio));
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      const ok = sauverPhoto(cle, canvas.toDataURL("image/jpeg", 0.82));
+      if (!ok) alert("Photo trop volumineuse pour le stockage local — réduisez la taille de l'image.");
+      if (apres) apres();
+    };
+    img.onerror = () => alert("Image illisible.");
+    img.src = String(reader.result);
+  };
+  reader.onerror = () => alert("Lecture du fichier impossible.");
+  reader.readAsDataURL(file);
+}
+
+function trouverPatisserie(pid){ return PATISSERIES.find(p => p.pid === pid) || null; }
+
+function datePaques(year){
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+const FETES_META = {
+  "jourAn":"Jour de l'an", "epiphanie":"Épiphanie", "chandeleur":"Chandeleur",
+  "mardiGras":"Mardi gras", "paques":"Pâques", "lundiPaques":"Lundi de Pâques",
+  "travail":"Fête du Travail", "victoire":"Victoire 1945", "ascension":"Ascension",
+  "pentecote":"Pentecôte", "lundiPentecote":"Lundi de Pentecôte",
+  "nationale":"Fête nationale", "assomption":"Assomption",
+  "toussaint":"Toussaint", "armistice":"Armistice 1918",
+  "noel":"Noël", "saintSylvestre":"Saint-Sylvestre"
+};
+function fetesPourAnnee(year){
+  const p = datePaques(year);
+  const J = (m, d, cle, pats) => ({ cle: cle, nom: FETES_META[cle], date: new Date(year, m, d), pats: pats || [] });
+  const P = (off, cle, pats) => { const dt = new Date(p.getFullYear(), p.getMonth(), p.getDate()); dt.setDate(dt.getDate() + off); return { cle: cle, nom: FETES_META[cle], date: dt, pats: pats || [] }; };
+  return [
+    J(0, 1, "jourAn"),
+    J(0, 6, "epiphanie", ["p-galette-rois"]),
+    J(1, 2, "chandeleur", ["p-crepes"]),
+    P(-47, "mardiGras", ["p-beignets"]),
+    P(0, "paques", ["p-nid-paques", "p-oeufs-chocolat"]),
+    P(1, "lundiPaques", ["p-nid-paques"]),
+    J(4, 1, "travail"),
+    J(4, 8, "victoire"),
+    P(39, "ascension"),
+    P(49, "pentecote"),
+    P(50, "lundiPentecote"),
+    J(6, 14, "nationale"),
+    J(7, 15, "assomption"),
+    J(10, 1, "toussaint"),
+    J(10, 11, "armistice"),
+    J(11, 25, "noel", ["p-buche-noel", "p-sables-noel", "p-pain-epices"]),
+    J(11, 31, "saintSylvestre", ["p-buche-noel"])
+  ];
+}
+function fetesPourDate(d){
+  return fetesPourAnnee(d.getFullYear()).filter(f => f.date.getMonth() === d.getMonth() && f.date.getDate() === d.getDate());
+}
+function pastilleFete(d){
+  const fs = fetesPourDate(d);
+  return fs.length ? '<span class="pastille fete">🎉 ' + esc(fs[0].nom) + "</span>" : "";
+}
+function htmlFeteJour(d){
+  const fs = fetesPourDate(d);
+  if (!fs.length) return "";
+  return '<div class="fete-jour">' + fs.map(f =>
+    "🎉 <b>" + esc(f.nom) + "</b>" + (f.pats && f.pats.length
+      ? ' — pâtisserie' + (f.pats.length > 1 ? "s" : "") + " traditionnelle" + (f.pats.length > 1 ? "s" : "") + " à essayer : " +
+        f.pats.map(pid => { const p = trouverPatisserie(pid); return p ? '<a class="chip-fete" data-apercu-p="' + pid + '">' + esc(p.nom) + "</a>" : ""; }).filter(Boolean).join(" ")
+      : "")
+  ).join("<br>") + "</div>";
+}
+function ouvrirApercuPat(p){
+  lastApercu = { r: p, source: "livre" };
+  ouvrirModale(htmlRecette(p, { modale: true, source: "Livre de pâtisseries" }));
+  bindCarte($("modaleContenu"), p, { modale: true, source: "livre" });
+}
+
+function rendreLivre(){
+  const ff = $("filtreFete");
+  if (!ff.dataset.rempli){
+    const cles = [];
+    PATISSERIES.forEach(p => (p.fetes || []).forEach(c => { if (cles.indexOf(c) < 0) cles.push(c); }));
+    ff.innerHTML = '<option value="">Toutes les pâtisseries</option>' +
+      cles.map(c => '<option value="' + c + '">' + esc(FETES_META[c] || c) + "</option>").join("");
+    ff.dataset.rempli = "1";
+    ff.addEventListener("change", rendreLivre);
+  }
+  const liste = PATISSERIES.filter(p => !ff.value || (p.fetes || []).indexOf(ff.value) >= 0);
+  const faites = lireFaites();
+  const nbFaites = liste.filter(p => faites.has(p.pid)).length;
+  $("nbLivre").textContent = nbFaites + " / " + liste.length + " faite(s) — " + PATISSERIES.length + " pâtisseries au total";
+  $("listeLivre").innerHTML = (liste.map(p => {
+    const photo = lirePhoto(cleFav(p));
+    return '<div class="resultat livre-item' + (faites.has(p.pid) ? " faite" : "") + '">' +
+      '<div class="livre-haut">' +
+        '<label class="article coche-livre"><input type="checkbox" data-faite="' + p.pid + '"' + (faites.has(p.pid) ? " checked" : "") + '><span><b>faite ✓</b></span></label>' +
+        '<h3><a data-apercu-p="' + p.pid + '">' + esc(p.nom) + "</a></h3>" +
+      "</div>" +
+      '<div class="badges">' +
+        (p.fetes || []).map(c => '<span class="badge tag">🎉 ' + esc(FETES_META[c] || c) + "</span>").join("") +
+        '<span class="badge cuisson">Cuisson : ' + p.cuisson + " min</span>" +
+        '<span class="badge">Prépa : ' + p.prep + " min</span>" +
+      "</div>" +
+      (photo ? '<img class="photo-recette" src="' + photo + '" alt="Mon résultat">' : "") +
+      '<div class="actions">' +
+        '<button class="bouton" data-apercu-p="' + p.pid + '">Voir la recette</button>' +
+        '<button class="bouton etoile' + (estFavori(p) ? " actif" : "") + '" data-favr-p="' + p.pid + '">' + (estFavori(p) ? "★" : "☆") + "</button>" +
+      "</div></div>";
+  }).join("")) || '<p class="vide">Aucune pâtisserie pour ce filtre.</p>';
+  $("listeLivre").querySelectorAll("[data-faite]").forEach(c => c.addEventListener("change", (ev) => {
+    toggleFaite(ev.target.dataset.faite);
+    rendreLivre();
+  }));
+  $("listeLivre").querySelectorAll("[data-apercu-p]").forEach(b => b.addEventListener("click", () => {
+    const p = trouverPatisserie(b.dataset.apercuP);
+    if (p) ouvrirApercuPat(p);
+  }));
+  $("listeLivre").querySelectorAll("[data-favr-p]").forEach(b => b.addEventListener("click", (ev) => {
+    const p = trouverPatisserie(b.dataset.favrP);
+    if (p){ toggleFavori(p); ev.target.classList.toggle("actif", estFavori(p)); ev.target.textContent = estFavori(p) ? "★" : "☆"; }
+  }));
 }
 
 /* ---------- modale ---------- */
@@ -611,7 +861,7 @@ function rendreBande(){
       '<div class="j">' + d.toLocaleDateString("fr-FR", {weekday:"long"}) + '</div>' +
       '<div class="n">' + d.getDate() + '</div>' +
       '<div class="plat" title="' + esc(r.nom) + '">' + esc(r.nom.split(",")[0]) + '</div>' +
-      (i === 0 ? '<span class="pastille">aujourd\'hui</span>' : (i === 1 ? '<span class="pastille">demain</span>' : ""));
+      (i === 0 ? '<span class="pastille">aujourd\'hui</span>' : (i === 1 ? '<span class="pastille">demain</span>' : "")) + pastilleFete(d);
     div.addEventListener("click", () => { dateSelectionnee = d; rendreTout(); });
     el.appendChild(div);
   }
@@ -754,9 +1004,9 @@ $("supprSel").addEventListener("click", () => {
 function lireDispo(){ try { return new Set(JSON.parse(localStorage.getItem("dispo-v1") || "[]")); } catch(e){ return new Set(); } }
 function sauverDispo(){ localStorage.setItem("dispo-v1", JSON.stringify(Array.from(dispo))); }
 
-function construireDispo(){
+function construireDispo(pool){
   const map = {};
-  RECETTES.forEach(r => r.ingredients.forEach(i => {
+  pool.forEach(r => r.ingredients.forEach(i => {
     if (i.base) return;
     if (!map[i.id]) map[i.id] = {
       id: i.id,
@@ -768,9 +1018,15 @@ function construireDispo(){
     RAYON_ORDRE.indexOf(a.rayon) - RAYON_ORDRE.indexOf(b.rayon) || a.nom.localeCompare(b.nom));
 }
 
-function rendreDispo(){
-  const filtre = filtreDispo.toLowerCase();
-  const items = construireDispo().filter(i => !filtre || i.nom.toLowerCase().includes(filtre));
+function trouverParRid(rid){
+  if (RECETTES[rid] && RECETTES[rid].rid === rid) return RECETTES[rid];
+  return PATISSERIES.find(p => p.rid === rid) || null;
+}
+
+function rendreDispo(pool, sfx){
+  sfx = sfx || "";
+  const filtre = (sfx === "P" ? filtreDispoP : filtreDispo).toLowerCase();
+  const items = construireDispo(pool).filter(i => !filtre || i.nom.toLowerCase().includes(filtre));
   const parRayon = {};
   items.forEach(i => { (parRayon[i.rayon] = parRayon[i.rayon] || []).push(i); });
   let html = "";
@@ -784,25 +1040,26 @@ function rendreDispo(){
     });
     html += "</div></details>";
   });
-  $("dispo").innerHTML = html || '<p class="vide">Aucun ingrédient ne correspond au filtre.</p>';
-  $("dispo").querySelectorAll("input[data-id]").forEach(c => c.addEventListener("change", (ev) => {
+  $("dispo" + sfx).innerHTML = html || '<p class="vide">Aucun ingrédient ne correspond au filtre.</p>';
+  $("dispo" + sfx).querySelectorAll("input[data-id]").forEach(c => c.addEventListener("change", (ev) => {
     const id = ev.target.dataset.id;
     ev.target.checked ? dispo.add(id) : dispo.delete(id);
     sauverDispo();
     ev.target.closest(".article").classList.toggle("coche", ev.target.checked);
-    rendreResultats();
+    rendreResultats(pool, sfx);
   }));
 }
 
-function rendreResultats(){
-  let res = RECETTES.map(r => ({ r: r, manquants: r.ingredients.filter(i => !i.base && !dispo.has(i.id)) }))
+function rendreResultats(pool, sfx){
+  sfx = sfx || "";
+  let res = pool.map(r => ({ r: r, manquants: r.ingredients.filter(i => !i.base && !dispo.has(i.id)) }))
     .sort((a, b) => a.manquants.length - b.manquants.length || a.r.ingredients.length - b.r.ingredients.length);
-  const stricte = $("stricte") && $("stricte").checked;
+  const stricte = $("stricte" + sfx) && $("stricte" + sfx).checked;
   if (stricte) res = res.filter(x => x.manquants.length === 0);
   const parfaites = res.filter(x => x.manquants.length === 0).length;
-  $("nbResultats").textContent = dispo.size + " ingrédient(s) dispo — " + parfaites + " recette(s) réalisable(s) sans rien manquer";
+  $("nbResultats" + sfx).textContent = dispo.size + " ingrédient(s) dispo — " + parfaites + " recette(s) réalisable(s) sans rien manquer";
   const top = res.slice(0, 60);
-  $("resultats").innerHTML = top.map(x => {
+  $("resultats" + sfx).innerHTML = top.map(x => {
     const m = x.manquants;
     return '<div class="resultat">' +
       '<h3><a data-apercu="' + x.r.rid + '">' + esc(x.r.nom) + "</a></h3>" +
@@ -817,12 +1074,12 @@ function rendreResultats(){
           (estFavori(x.r) ? "★" : "☆") + "</button>" +
       "</div></div>";
   }).join("");
-  $("resultats").querySelectorAll("[data-apercu]").forEach(b => b.addEventListener("click", () => {
-    const r = RECETTES[parseInt(b.dataset.apercu, 10)];
+  $("resultats" + sfx).querySelectorAll("[data-apercu]").forEach(b => b.addEventListener("click", () => {
+    const r = trouverParRid(parseInt(b.dataset.apercu, 10));
     if (r) ouvrirApercu(r, "recherche");
   }));
-  $("resultats").querySelectorAll("[data-favr]").forEach(b => b.addEventListener("click", (ev) => {
-    const r = RECETTES[parseInt(b.dataset.favr, 10)];
+  $("resultats" + sfx).querySelectorAll("[data-favr]").forEach(b => b.addEventListener("click", (ev) => {
+    const r = trouverParRid(parseInt(b.dataset.favr, 10));
     if (r){ toggleFavori(r); ev.target.classList.toggle("actif", estFavori(r));
       ev.target.textContent = estFavori(r) ? "★" : "☆"; }
   }));
@@ -835,7 +1092,9 @@ function exporterDonnees(){
     favoris: lireFavoris(),
     edits: lireEdits(),
     courses: {},
-    dispo: Array.from(dispo)
+    dispo: Array.from(dispo),
+    faites: Array.from(lireFaites()),
+    photos: lirePhotos()
   };
   for (let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
@@ -869,7 +1128,9 @@ function importerDonnees(file){
       if (data.courses && typeof data.courses === "object"){
         Object.keys(data.courses).forEach(k => localStorage.setItem(k, JSON.stringify(data.courses[k])));
       }
-      if (Array.isArray(data.dispo)){ data.dispo.forEach(id => dispo.add(id)); sauverDispo(); }
+      if (Array.isArray(data.dispo)){ data.dispo.forEach(id => dispo.add(id)); salvarDispo(); }
+      if (Array.isArray(data.faites)){ const f = lireFaites(); data.faites.forEach(x => f.add(x)); sauverFaites(f); }
+      if (data.photos && typeof data.photos === "object"){ const p = lirePhotos(); Object.keys(data.photos).forEach(k => { p[k] = data.photos[k]; }); try { localStorage.setItem("photos-v1", JSON.stringify(p)); } catch(e){} }
       selFav.clear(); majCompteur(); rendreTout();
       alert("Données importées ✔");
     } catch(e){ alert("Import impossible : " + e.message); }
@@ -972,7 +1233,7 @@ function rendreSemaine(){
         (r.origine ? '<span class="badge">' + esc(r.origine) + "</span>" : "") +
         (r.tags || []).map(t => '<span class="badge tag">' + esc(t) + "</span>").join("") +
         '<span class="badge cuisson">Cuisson : ' + r.cuisson + " min</span>" +
-      "</div></div>";
+      "</div>" + htmlFeteJour(d) + "</div>";
   }).join("");
   el.querySelectorAll("[data-voir]").forEach(b => b.addEventListener("click", () => {
     const r = getRecetteSemaine(jours[parseInt(b.dataset.voir, 10)]);
@@ -986,6 +1247,10 @@ function rendreSemaine(){
     const d = jours[parseInt(sel.dataset.k, 10)];
     const s = lireSemaine(); s[cleSemaine(d)] = parseInt(sel.value, 10); sauverSemaine(s);
     rendreSemaine();
+  }));
+  el.querySelectorAll("[data-apercu-p]").forEach(b => b.addEventListener("click", () => {
+    const p = trouverPatisserie(b.dataset.apercuP);
+    if (p) ouvrirApercuPat(p);
   }));
   rendreCoursesSemaine();
 }
@@ -1047,15 +1312,24 @@ function exporterSemaine(){
 document.querySelectorAll(".onglet").forEach(b => b.addEventListener("click", () => { vue = b.dataset.vue; if (vue === "jour") dateSelectionnee = new Date(); rendreTout(); }));
 $("avant").addEventListener("click", () => { dateSelectionnee = ajouterJours(dateSelectionnee, -1); rendreTout(); });
 $("apres").addEventListener("click", () => { dateSelectionnee = ajouterJours(dateSelectionnee, 1); rendreTout(); });
-$("filtreIng").addEventListener("input", (ev) => { filtreDispo = ev.target.value; rendreDispo(); });
+$("filtreIng").addEventListener("input", (ev) => { filtreDispo = ev.target.value; rendreDispo(RECETTES, ""); });
 $("dispoTout").addEventListener("click", () => {
-  construireDispo().forEach(i => dispo.add(i.id));
-  sauverDispo(); rendreDispo(); rendreResultats();
+  construireDispo(RECETTES).forEach(i => dispo.add(i.id));
+  sauverDispo(); rendreDispo(RECETTES, ""); rendreResultats(RECETTES, "");
 });
 $("dispoRien").addEventListener("click", () => {
-  dispo.clear(); sauverDispo(); rendreDispo(); rendreResultats();
+  dispo.clear(); sauverDispo(); rendreDispo(RECETTES, ""); rendreResultats(RECETTES, "");
 });
-$("stricte").addEventListener("change", () => rendreResultats());
+$("stricte").addEventListener("change", () => rendreResultats(RECETTES, ""));
+$("filtreIngP").addEventListener("input", (ev) => { filtreDispoP = ev.target.value; rendreDispo(PATISSERIES, "P"); });
+$("dispoToutP").addEventListener("click", () => {
+  construireDispo(PATISSERIES).forEach(i => dispo.add(i.id));
+  sauverDispo(); rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P");
+});
+$("dispoRienP").addEventListener("click", () => {
+  dispo.clear(); sauverDispo(); rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P");
+});
+$("stricteP").addEventListener("change", () => rendreResultats(PATISSERIES, "P"));
 $("btnExport").addEventListener("click", exporterDonnees);
 $("fileImport").addEventListener("change", (ev) => {
   if (ev.target.files && ev.target.files[0]) importerDonnees(ev.target.files[0]);
@@ -1086,10 +1360,14 @@ function rendreTout(){
   $("vue-catalogue").classList.toggle("cache", vue !== "catalogue");
   $("vue-recherche").classList.toggle("cache", vue !== "recherche");
   $("vue-semaine").classList.toggle("cache", vue !== "semaine");
+  $("vue-livre").classList.toggle("cache", vue !== "livre");
+  $("vue-recherchePat").classList.toggle("cache", vue !== "recherchePat");
   if (vue === "jour"){ rendreBande(); rendreRecetteJour(); rendreCourses(); }
   if (vue === "favoris") rendreFavoris();
   if (vue === "catalogue") rendreCatalogue();
-  if (vue === "recherche"){ rendreDispo(); rendreResultats(); }
+  if (vue === "recherche"){ rendreDispo(RECETTES, ""); rendreResultats(RECETTES, ""); }
+  if (vue === "livre") rendreLivre();
+  if (vue === "recherchePat"){ rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P"); }
   if (vue === "semaine") rendreSemaine();
 }
 
