@@ -4,7 +4,7 @@ Un **livre de pâtisseries** complet : 30 recettes (galette des rois, crêpes, b
 
 ## Fonctions
 
-- **Aujourd'hui** : la pâtisserie du jour + la carte **🎉 Fêtes à venir** (de partout dans le monde : Épiphanie, Saint-Valentin, Chandeleur, Mardi gras, Pâques, Cinco de Mayo, Halloween, Thanksgiving US, Noël…) avec la pâtisserie traditionnelle liée à chaque fête, cliquable pour voir la recette.
+- **Préparation de mes prochaines pâtisseries** : la pâtisserie du jour + la carte **🎉 Fêtes à venir** (de partout dans le monde : Épiphanie, Saint-Valentin, Chandeleur, Mardi gras, Pâques, Cinco de Mayo, Halloween, Thanksgiving US, Noël…) avec la pâtisserie traditionnelle liée à chaque fête, cliquable pour voir la recette.
 - **📖 Livre de pâtisseries** : le catalogue filtrable par fête, les « faites » et les photos.
 - **🔎 Trouver une pâtisserie** : recherche par ingrédients disponibles.
 - **ToDo** : coche les pâtisseries à faire → la **liste de courses des ingrédients** se génère automatiquement (cochable, imprimable, exportable en .txt).

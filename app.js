@@ -700,44 +700,6 @@ function importerDonnees(file){
   reader.readAsText(file);
 }
 
-/* ---------- vue "Catalogue" (filtres origine / thème) ---------- */
-function rendreCatalogue(){
-  const fo = $("filtreOrigine"), ft = $("filtreTag");
-  if (!fo.dataset.rempli){
-    const origines = Array.from(new Set(RECETTES.map(r => r.origine))).sort();
-    fo.innerHTML = '<option value="">Toutes origines</option>' + origines.map(o => '<option value="' + esc(o) + '">' + esc(o) + "</option>").join("");
-    ft.innerHTML = '<option value="">Tous les thèmes</option>' + TAGS.map(t => '<option value="' + esc(t) + '">' + esc(t) + "</option>").join("");
-    fo.dataset.rempli = "1";
-    fo.addEventListener("change", rendreCatalogue);
-    ft.addEventListener("change", rendreCatalogue);
-  }
-  const o = fo.value, tg = ft.value;
-  const liste = RECETTES.filter(r => (!o || r.origine === o) && (!tg || (r.tags || []).indexOf(tg) >= 0));
-  $("nbCatalogue").textContent = liste.length + " recette(s) sur " + RECETTES.length;
-  $("listeCatalogue").innerHTML = liste.map(r =>
-    '<div class="resultat">' +
-      '<h3><a data-apercu="' + r.rid + '">' + esc(r.nom) + "</a></h3>" +
-      '<div class="badges">' +
-        '<span class="badge">' + esc(r.origine || "") + "</span>" +
-        (r.tags || []).map(t => '<span class="badge tag">' + esc(t) + "</span>").join("") +
-        '<span class="badge cuisson">Cuisson : ' + r.cuisson + " min</span>" +
-        '<span class="badge">Prépa : ' + r.prep + " min</span>" +
-      "</div>" +
-      '<div class="actions">' +
-        '<button class="bouton" data-apercu="' + r.rid + '">Voir la recette</button>' +
-        '<button class="bouton etoile' + (estFavori(r) ? " actif" : "") + '" data-favr="' + r.rid + '">' + (estFavori(r) ? "★" : "☆") + "</button>" +
-      "</div></div>"
-  ).join("");
-  $("listeCatalogue").querySelectorAll("[data-apercu]").forEach(b => b.addEventListener("click", () => {
-    const r = RECETTES[parseInt(b.dataset.apercu, 10)];
-    if (r) ouvrirApercu(r, "catalogue");
-  }));
-  $("listeCatalogue").querySelectorAll("[data-favr]").forEach(b => b.addEventListener("click", (ev) => {
-    const r = RECETTES[parseInt(b.dataset.favr, 10)];
-    if (r){ toggleFavori(r); ev.target.classList.toggle("actif", estFavori(r)); ev.target.textContent = estFavori(r) ? "★" : "☆"; }
-  }));
-}
-
 /* ---------- vue "ToDo" : liste de courses des ingrédients des pâtisseries ---------- */
 
 function lireTodoRecettes(){ try { return new Set(JSON.parse(localStorage.getItem("todo-recettes-v1") || "[]")); } catch(e){ return new Set(); } }
@@ -835,15 +797,6 @@ function exporterTodo(){
 document.querySelectorAll(".onglet").forEach(b => b.addEventListener("click", () => { vue = b.dataset.vue; if (vue === "jour") dateSelectionnee = new Date(); rendreTout(); }));
 $("avant").addEventListener("click", () => { dateSelectionnee = ajouterJours(dateSelectionnee, -1); rendreTout(); });
 $("apres").addEventListener("click", () => { dateSelectionnee = ajouterJours(dateSelectionnee, 1); rendreTout(); });
-$("filtreIng").addEventListener("input", (ev) => { filtreDispo = ev.target.value; rendreDispo(RECETTES, ""); });
-$("dispoTout").addEventListener("click", () => {
-  construireDispo(RECETTES).forEach(i => dispo.add(i.id));
-  sauverDispo(); rendreDispo(RECETTES, ""); rendreResultats(RECETTES, "");
-});
-$("dispoRien").addEventListener("click", () => {
-  dispo.clear(); sauverDispo(); rendreDispo(RECETTES, ""); rendreResultats(RECETTES, "");
-});
-$("stricte").addEventListener("change", () => rendreResultats(RECETTES, ""));
 $("filtreIngP").addEventListener("input", (ev) => { filtreDispoP = ev.target.value; rendreDispo(PATISSERIES, "P"); });
 $("dispoToutP").addEventListener("click", () => {
   construireDispo(PATISSERIES).forEach(i => dispo.add(i.id));
@@ -888,15 +841,11 @@ function rendreTout(){
   document.querySelectorAll(".onglet").forEach(b => b.classList.toggle("actif", b.dataset.vue === vue));
   $("vue-jour").classList.toggle("cache", vue !== "jour");
   $("vue-favoris").classList.toggle("cache", vue !== "favoris");
-  $("vue-catalogue").classList.toggle("cache", vue !== "catalogue");
-  $("vue-recherche").classList.toggle("cache", vue !== "recherche");
   $("vue-todo").classList.toggle("cache", vue !== "todo");
   $("vue-livre").classList.toggle("cache", vue !== "livre");
   $("vue-recherchePat").classList.toggle("cache", vue !== "recherchePat");
   if (vue === "jour"){ rendreBande(); rendreRecetteJour(); rendreCourses(); rendreFetesAVenir(); }
   if (vue === "favoris") rendreFavoris();
-  if (vue === "catalogue") rendreCatalogue();
-  if (vue === "recherche"){ rendreDispo(RECETTES, ""); rendreResultats(RECETTES, ""); }
   if (vue === "livre") rendreLivre();
   if (vue === "recherchePat"){ rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P"); }
   if (vue === "todo") rendreToDo();

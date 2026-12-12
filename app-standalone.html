@@ -13,10 +13,10 @@
     --carte:#ffffff;
     --texte:#2d2a26;
     --doux:#6f6a61;
-    --vert:#2f6b4f;
-    --vert-fond:#e7f1ea;
-    --orange:#c96f2e;
-    --orange-fond:#fbeadb;
+    --caramel:#a05a2c;
+    --caramel-fond:#f6e8d4;
+    --toffee:#c9822e;
+    --toffee-fond:#faeeda;
     --bord:#e8e0d2;
     --ombre:0 2px 10px rgba(45,42,38,.07);
   }
@@ -28,7 +28,7 @@
     line-height:1.55;
   }
   header{
-    background:linear-gradient(120deg,var(--vert),#3d8a68);
+    background:linear-gradient(120deg,var(--caramel),var(--toffee));
     color:#fff;
     padding:28px 20px 22px;
     text-align:center;
@@ -50,7 +50,7 @@
     width:38px;height:38px;border-radius:50%;font-size:1.1rem;cursor:pointer;
     box-shadow:var(--ombre);
   }
-  .fleche:hover{border-color:var(--vert);color:var(--vert)}
+  .fleche:hover{border-color:var(--caramel);color:var(--caramel)}
   #bandeJours{display:flex;gap:8px;flex:1;overflow-x:auto;padding:4px 2px}
   .jour{
     flex:1 0 110px;min-width:110px;
@@ -67,11 +67,11 @@
     font-size:.68rem;color:var(--doux);margin-top:2px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .jour.actif{border:2px solid var(--vert);background:var(--vert-fond)}
-  .jour.actif .n{color:var(--vert)}
+  .jour.actif{border:2px solid var(--caramel);background:var(--caramel-fond)}
+  .jour.actif .n{color:var(--caramel)}
   .jour .pastille{
-    display:inline-block;margin-top:4px;font-size:.62rem;background:var(--orange-fond);
-    color:var(--orange);border-radius:20px;padding:1px 8px;font-weight:600;
+    display:inline-block;margin-top:4px;font-size:.62rem;background:var(--toffee-fond);
+    color:var(--toffee);border-radius:20px;padding:1px 8px;font-weight:600;
   }
 
   main{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
@@ -81,15 +81,15 @@
     background:var(--carte);border:1px solid var(--bord);border-radius:16px;
     padding:22px 24px;box-shadow:var(--ombre);margin-bottom:20px;
   }
-  .carte h2{font-size:1.35rem;color:var(--vert);margin-bottom:4px}
+  .carte h2{font-size:1.35rem;color:var(--caramel);margin-bottom:4px}
   .sous-titre{color:var(--doux);font-size:.9rem;margin-bottom:14px}
 
   .badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
   .badge{
     font-size:.78rem;font-weight:600;border-radius:20px;padding:4px 12px;
-    background:var(--vert-fond);color:var(--vert);border:1px solid #cfe0d5;
+    background:var(--caramel-fond);color:var(--caramel);border:1px solid #e9d6b8;
   }
-  .badge.cuisson{background:var(--orange-fond);color:var(--orange);border-color:#f0d9bd}
+  .badge.cuisson{background:var(--toffee-fond);color:var(--toffee);border-color:#f0d9bd}
 
   h3{
     font-size:1rem;color:var(--texte);margin:18px 0 8px;
@@ -102,20 +102,20 @@
   }
   ul.ingredients li::before{
     content:"";position:absolute;left:2px;top:11px;width:8px;height:8px;
-    border-radius:50%;background:var(--orange);
+    border-radius:50%;background:var(--toffee);
   }
-  ul.ingredients li b{color:var(--vert)}
+  ul.ingredients li b{color:var(--caramel)}
   ol.etapes{padding-left:22px}
   ol.etapes li{margin-bottom:9px;font-size:.95rem;padding-left:4px}
-  ol.etapes li::marker{font-weight:700;color:var(--orange)}
+  ol.etapes li::marker{font-weight:700;color:var(--toffee)}
 
   .astuce{
-    margin-top:16px;background:var(--vert-fond);border-left:4px solid var(--vert);
-    border-radius:0 10px 10px 0;padding:10px 14px;font-size:.88rem;color:var(--vert);
+    margin-top:16px;background:var(--caramel-fond);border-left:4px solid var(--caramel);
+    border-radius:0 10px 10px 0;padding:10px 14px;font-size:.88rem;color:var(--caramel);
   }
 
   /* Liste de courses */
-  #courses .carte{border-top:5px solid var(--orange)}
+  #courses .carte{border-top:5px solid var(--toffee)}
   .rayon{margin-bottom:14px}
   .rayon h4{
     font-size:.82rem;text-transform:uppercase;letter-spacing:.6px;color:var(--doux);
@@ -126,18 +126,18 @@
     font-size:.93rem;cursor:pointer;
   }
   .article:hover{background:var(--fond)}
-  .article input{width:16px;height:16px;accent-color:var(--vert);cursor:pointer;flex:0 0 auto}
+  .article input{width:16px;height:16px;accent-color:var(--caramel);cursor:pointer;flex:0 0 auto}
   #rayons .article.coche{color:var(--doux);text-decoration:line-through}
   .jour-semaine{padding:14px 16px}
   .js-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-  .js-head .j{font-weight:700;color:var(--vert);text-transform:capitalize}
+  .js-head .j{font-weight:700;color:var(--caramel);text-transform:capitalize}
   .js-nom{font-size:1.05rem;font-weight:600;margin-top:2px}
   .lbl-recette{display:block;margin-top:10px;font-size:.85rem;font-weight:600;color:var(--doux)}
   .selRecette{width:100%;margin-top:5px;padding:7px 8px;border:1px solid var(--bord);border-radius:8px;background:#fff;font-size:.9rem;color:var(--texte)}
   #listeSemaine .carte{margin-bottom:10px}
   #coursesSemaine .article span i{color:var(--doux);font-size:.85em}
   .progression{
-    font-size:.82rem;font-weight:600;color:var(--vert);background:var(--vert-fond);
+    font-size:.82rem;font-weight:600;color:var(--caramel);background:var(--caramel-fond);
     border-radius:20px;padding:3px 12px;display:inline-block;margin-bottom:12px;
   }
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -145,11 +145,11 @@
     border:1px solid var(--bord);background:var(--carte);border-radius:10px;
     padding:8px 14px;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--texte);
   }
-  .bouton:hover{border-color:var(--vert);color:var(--vert)}
-  .bouton.primaire{background:var(--vert);border-color:var(--vert);color:#fff}
-  .bouton.primaire:hover{background:#275a41;color:#fff}
+  .bouton:hover{border-color:var(--caramel);color:var(--caramel)}
+  .bouton.primaire{background:var(--caramel);border-color:var(--caramel);color:#fff}
+  .bouton.primaire:hover{background:#82471f;color:#fff}
   .lienDemain{
-    display:inline-block;margin-top:12px;font-size:.85rem;color:var(--orange);
+    display:inline-block;margin-top:12px;font-size:.85rem;color:var(--toffee);
     font-weight:600;text-decoration:none;cursor:pointer;
   }
   .lienDemain:hover{text-decoration:underline}
@@ -173,8 +173,8 @@
     border-radius:20px;padding:7px 16px;font-size:.88rem;font-weight:600;cursor:pointer;
   }
   .onglet:hover{background:rgba(255,255,255,.28)}
-  .onglet.actif{background:#fff;color:var(--vert)}
-  .compteur{background:var(--orange);color:#fff;border-radius:12px;padding:0 7px;font-size:.75rem;margin-left:4px}
+  .onglet.actif{background:#fff;color:var(--caramel)}
+  .compteur{background:var(--toffee);color:#fff;border-radius:12px;padding:0 7px;font-size:.75rem;margin-left:4px}
   .cache{display:none !important}
 
   /* Champs & formulaires */
@@ -182,7 +182,7 @@
     width:100%;padding:9px 12px;border:1px solid var(--bord);border-radius:10px;
     font-size:.92rem;margin:6px 0 14px;background:#fff;color:var(--texte);
   }
-  .champ:focus{outline:2px solid var(--vert);border-color:var(--vert)}
+  .champ:focus{outline:2px solid var(--caramel);border-color:var(--caramel)}
   .form-edit label{display:block;font-size:.85rem;font-weight:600;color:var(--doux);margin-bottom:12px}
   .form-edit textarea{
     width:100%;padding:9px 12px;border:1px solid var(--bord);border-radius:10px;
@@ -197,26 +197,26 @@
   /* Boutons spéciaux */
   .bouton.danger{border-color:#e5b4b0;color:#b3261e}
   .bouton.danger:hover{border-color:#b3261e;background:#fbeeed}
-  .bouton.etoile.actif{background:var(--orange-fond);border-color:var(--orange);color:var(--orange)}
+  .bouton.etoile.actif{background:var(--toffee-fond);border-color:var(--toffee);color:var(--toffee)}
 
   /* Favoris */
   .fav-item{
     display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--bord);
     border-radius:12px;margin-bottom:8px;background:#fff;
   }
-  .fav-item input{width:17px;height:17px;accent-color:var(--vert);flex:0 0 auto}
+  .fav-item input{width:17px;height:17px;accent-color:var(--caramel);flex:0 0 auto}
   .fav-corps{flex:1;cursor:pointer}
-  .fav-corps:hover b{color:var(--vert)}
+  .fav-corps:hover b{color:var(--caramel)}
   .fav-date{display:block;font-size:.75rem;color:var(--doux)}
   .vide{color:var(--doux);font-size:.92rem;padding:14px 4px}
 
   /* Recherche par ingrédients */
   .groupe-rayon{border:1px solid var(--bord);border-radius:12px;margin-bottom:10px;background:#fff}
   .groupe-rayon summary{
-    cursor:pointer;padding:9px 14px;font-weight:700;font-size:.85rem;color:var(--vert);
+    cursor:pointer;padding:9px 14px;font-weight:700;font-size:.85rem;color:var(--caramel);
     list-style:none;user-select:none;
   }
-  .groupe-rayon summary::before{content:"▸ ";color:var(--orange)}
+  .groupe-rayon summary::before{content:"▸ ";color:var(--toffee)}
   .groupe-rayon[open] summary::before{content:"▾ "}
   .groupe-rayon .corps{padding:4px 14px 12px;columns:2;column-gap:24px}
   @media (max-width:640px){.groupe-rayon .corps{columns:1}}
@@ -231,7 +231,7 @@
   .selPers{padding:7px 10px;border:1px solid var(--bord);border-radius:8px;background:#fff;font-size:.88rem;color:var(--texte);cursor:pointer}
   .rand-groupe{
     display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
-    padding:7px 12px;border:1.5px dashed var(--orange);border-radius:12px;background:var(--orange-fond);
+    padding:7px 12px;border:1.5px dashed var(--toffee);border-radius:12px;background:var(--toffee-fond);
   }
 
   /* Résultats */
@@ -241,9 +241,9 @@
   }
   .resultat h3{font-size:1.02rem;color:var(--texte);border:none;margin:0 0 6px;padding:0}
   .resultat h3 a{color:inherit;text-decoration:none;cursor:pointer}
-  .resultat h3 a:hover{color:var(--vert)}
+  .resultat h3 a:hover{color:var(--caramel)}
   .manque{font-size:.8rem;font-weight:600;border-radius:14px;padding:2px 10px;display:inline-block;margin:2px 6px 6px 0}
-  .manque.ok{background:var(--vert-fond);color:var(--vert)}
+  .manque.ok{background:var(--caramel-fond);color:var(--caramel)}
   .manque.ko{background:#fbeeed;color:#b3261e}
   .etiquettes{font-size:.78rem;color:var(--doux);margin-bottom:6px}
   .resultat .actions{margin-top:6px}
@@ -262,7 +262,7 @@
 
   @media print{
     body{background:#fff}
-    header,.semaine,#vue-favoris,#vue-catalogue,#vue-recherche,#vue-recherchePat,#vue-livre,#vue-todo,#modale,footer,.actions,.lienDemain{display:none !important}
+    header,.semaine,#vue-favoris,#vue-recherchePat,#vue-livre,#vue-todo,#modale,footer,.actions,.lienDemain{display:none !important}
     #vue-jour .cache,#carteFetes{display:none !important}
     .conteneur{padding:0}
     #courses .carte{box-shadow:none;border:none}
@@ -278,9 +278,9 @@
   .livre-item.faite h3 a{text-decoration:line-through}
   .photo-recette{max-width:100%;max-height:320px;border-radius:12px;margin-top:10px;border:1px solid var(--bord);display:block}
   .fete-jour{margin-top:10px;background:#fdf3e0;border:1px solid #f0d9bd;border-radius:10px;padding:8px 12px;font-size:.88rem}
-  .chip-fete{display:inline-block;background:#fff;border:1px solid var(--orange);color:var(--orange);border-radius:20px;padding:2px 10px;margin:2px 4px 0 6px;font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none}
-  .chip-fete:hover{background:var(--orange-fond)}
-  .pastille.fete{background:#f3e5f5;color:#7b1fa2}
+  .chip-fete{display:inline-block;background:#fff;border:1px solid var(--toffee);color:var(--toffee);border-radius:20px;padding:2px 10px;margin:2px 4px 0 6px;font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none}
+  .chip-fete:hover{background:var(--toffee-fond)}
+  .pastille.fete{background:var(--toffee-fond);color:var(--caramel)}
 </style>
 </head>
 <body>
@@ -290,10 +290,8 @@
   <p id="dateDuJour"></p>
   <p>Un livre de pâtisseries, tes photos de résultats, une liste de courses ToDo et les fêtes du monde entier.</p>
   <nav class="onglets">
-    <button class="onglet actif" data-vue="jour">Aujourd'hui</button>
+    <button class="onglet actif" data-vue="jour">Préparation de mes prochaines pâtisseries</button>
     <button class="onglet" data-vue="favoris">Favoris <span id="nbFav" class="compteur"></span></button>
-    <button class="onglet" data-vue="catalogue">Catalogue</button>
-    <button class="onglet" data-vue="recherche">Trouver une recette</button>
     <button class="onglet" data-vue="livre">📖 Livre de pâtisseries</button>
     <button class="onglet" data-vue="recherchePat">🔎 Trouver une pâtisserie</button>
     <button class="onglet" data-vue="todo">ToDo</button>
@@ -337,37 +335,6 @@
         <button class="bouton primaire" id="btnExport">⬇ Exporter mes données (JSON)</button>
         <label class="bouton" for="fileImport" style="cursor:pointer">⬆ Importer un fichier JSON<input type="file" id="fileImport" accept="application/json,.json" hidden></label>
       </div>
-    </div>
-  </section>
-
-  <section id="vue-catalogue" class="cache">
-    <div class="carte">
-      <h2>Catalogue des recettes</h2>
-      <p class="sous-titre">Filtre par origine géographique et par thématique (chill, protéiné, végétarien, léger, réconfortant, express).</p>
-      <div class="actions">
-        <label class="lbl-pers">Origine&nbsp;: <select id="filtreOrigine" class="selPers"></select></label>
-        <label class="lbl-pers">Thème&nbsp;: <select id="filtreTag" class="selPers"></select></label>
-      </div>
-      <span class="progression" id="nbCatalogue"></span>
-      <div id="listeCatalogue"></div>
-    </div>
-  </section>
-
-  <section id="vue-recherche" class="cache">
-    <div class="carte">
-      <h2>Trouver une recette avec ce que j'ai</h2>
-      <p class="sous-titre">Coche les ingrédients dont tu disposes. Les basiques (huile, sel, poivre, eau) sont considérés comme toujours disponibles.</p>
-      <input type="search" id="filtreIng" class="champ" placeholder="Filtrer un ingrédient (ex. poulet, riz, courgette…)">
-      <div class="actions">
-        <button class="bouton" id="dispoTout">Tout cocher</button>
-        <button class="bouton" id="dispoRien">Tout décocher</button>
-        <label class="article"><input type="checkbox" id="stricte"><span><b>Uniquement les recettes réalisables</b> (aucun ingrédient manquant)</span></label>
-      </div>
-      <div id="dispo"></div>
-    </div>
-    <div class="carte">
-      <h2>Résultats <span id="nbResultats" class="progression"></span></h2>
-      <div id="resultats"></div>
     </div>
   </section>
 
@@ -424,9 +391,6 @@
       </div>
     </div>
   </section>
-  </section>
-
-</div>  </section>
 
 </div>
 
@@ -1177,44 +1141,6 @@ function importerDonnees(file){
   reader.readAsText(file);
 }
 
-/* ---------- vue "Catalogue" (filtres origine / thème) ---------- */
-function rendreCatalogue(){
-  const fo = $("filtreOrigine"), ft = $("filtreTag");
-  if (!fo.dataset.rempli){
-    const origines = Array.from(new Set(RECETTES.map(r => r.origine))).sort();
-    fo.innerHTML = '<option value="">Toutes origines</option>' + origines.map(o => '<option value="' + esc(o) + '">' + esc(o) + "</option>").join("");
-    ft.innerHTML = '<option value="">Tous les thèmes</option>' + TAGS.map(t => '<option value="' + esc(t) + '">' + esc(t) + "</option>").join("");
-    fo.dataset.rempli = "1";
-    fo.addEventListener("change", rendreCatalogue);
-    ft.addEventListener("change", rendreCatalogue);
-  }
-  const o = fo.value, tg = ft.value;
-  const liste = RECETTES.filter(r => (!o || r.origine === o) && (!tg || (r.tags || []).indexOf(tg) >= 0));
-  $("nbCatalogue").textContent = liste.length + " recette(s) sur " + RECETTES.length;
-  $("listeCatalogue").innerHTML = liste.map(r =>
-    '<div class="resultat">' +
-      '<h3><a data-apercu="' + r.rid + '">' + esc(r.nom) + "</a></h3>" +
-      '<div class="badges">' +
-        '<span class="badge">' + esc(r.origine || "") + "</span>" +
-        (r.tags || []).map(t => '<span class="badge tag">' + esc(t) + "</span>").join("") +
-        '<span class="badge cuisson">Cuisson : ' + r.cuisson + " min</span>" +
-        '<span class="badge">Prépa : ' + r.prep + " min</span>" +
-      "</div>" +
-      '<div class="actions">' +
-        '<button class="bouton" data-apercu="' + r.rid + '">Voir la recette</button>' +
-        '<button class="bouton etoile' + (estFavori(r) ? " actif" : "") + '" data-favr="' + r.rid + '">' + (estFavori(r) ? "★" : "☆") + "</button>" +
-      "</div></div>"
-  ).join("");
-  $("listeCatalogue").querySelectorAll("[data-apercu]").forEach(b => b.addEventListener("click", () => {
-    const r = RECETTES[parseInt(b.dataset.apercu, 10)];
-    if (r) ouvrirApercu(r, "catalogue");
-  }));
-  $("listeCatalogue").querySelectorAll("[data-favr]").forEach(b => b.addEventListener("click", (ev) => {
-    const r = RECETTES[parseInt(b.dataset.favr, 10)];
-    if (r){ toggleFavori(r); ev.target.classList.toggle("actif", estFavori(r)); ev.target.textContent = estFavori(r) ? "★" : "☆"; }
-  }));
-}
-
 /* ---------- vue "ToDo" : liste de courses des ingrédients des pâtisseries ---------- */
 
 function lireTodoRecettes(){ try { return new Set(JSON.parse(localStorage.getItem("todo-recettes-v1") || "[]")); } catch(e){ return new Set(); } }
@@ -1312,15 +1238,6 @@ function exporterTodo(){
 document.querySelectorAll(".onglet").forEach(b => b.addEventListener("click", () => { vue = b.dataset.vue; if (vue === "jour") dateSelectionnee = new Date(); rendreTout(); }));
 $("avant").addEventListener("click", () => { dateSelectionnee = ajouterJours(dateSelectionnee, -1); rendreTout(); });
 $("apres").addEventListener("click", () => { dateSelectionnee = ajouterJours(dateSelectionnee, 1); rendreTout(); });
-$("filtreIng").addEventListener("input", (ev) => { filtreDispo = ev.target.value; rendreDispo(RECETTES, ""); });
-$("dispoTout").addEventListener("click", () => {
-  construireDispo(RECETTES).forEach(i => dispo.add(i.id));
-  sauverDispo(); rendreDispo(RECETTES, ""); rendreResultats(RECETTES, "");
-});
-$("dispoRien").addEventListener("click", () => {
-  dispo.clear(); sauverDispo(); rendreDispo(RECETTES, ""); rendreResultats(RECETTES, "");
-});
-$("stricte").addEventListener("change", () => rendreResultats(RECETTES, ""));
 $("filtreIngP").addEventListener("input", (ev) => { filtreDispoP = ev.target.value; rendreDispo(PATISSERIES, "P"); });
 $("dispoToutP").addEventListener("click", () => {
   construireDispo(PATISSERIES).forEach(i => dispo.add(i.id));
@@ -1365,15 +1282,11 @@ function rendreTout(){
   document.querySelectorAll(".onglet").forEach(b => b.classList.toggle("actif", b.dataset.vue === vue));
   $("vue-jour").classList.toggle("cache", vue !== "jour");
   $("vue-favoris").classList.toggle("cache", vue !== "favoris");
-  $("vue-catalogue").classList.toggle("cache", vue !== "catalogue");
-  $("vue-recherche").classList.toggle("cache", vue !== "recherche");
   $("vue-todo").classList.toggle("cache", vue !== "todo");
   $("vue-livre").classList.toggle("cache", vue !== "livre");
   $("vue-recherchePat").classList.toggle("cache", vue !== "recherchePat");
   if (vue === "jour"){ rendreBande(); rendreRecetteJour(); rendreCourses(); rendreFetesAVenir(); }
   if (vue === "favoris") rendreFavoris();
-  if (vue === "catalogue") rendreCatalogue();
-  if (vue === "recherche"){ rendreDispo(RECETTES, ""); rendreResultats(RECETTES, ""); }
   if (vue === "livre") rendreLivre();
   if (vue === "recherchePat"){ rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P"); }
   if (vue === "todo") rendreToDo();
