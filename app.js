@@ -263,14 +263,20 @@ function datePaques(year){
   return new Date(year, month - 1, day);
 }
 const FETES_META = {
-  "jourAn":"Jour de l'an", "epiphanie":"Épiphanie", "chandeleur":"Chandeleur",
-  "mardiGras":"Mardi gras", "paques":"Pâques", "lundiPaques":"Lundi de Pâques",
-  "travail":"Fête du Travail", "victoire":"Victoire 1945", "ascension":"Ascension",
+  "jourAn":"Jour de l'an", "saintValentin":"Saint-Valentin", "epiphanie":"Épiphanie", "chandeleur":"Chandeleur",
+  "mardiGras":"Mardi gras (Carnaval)", "paques":"Pâques", "lundiPaques":"Lundi de Pâques",
+  "cincoDeMayo":"Cinco de Mayo", "travail":"Fête du Travail", "victoire":"Victoire 1945",
+  "halloween":"Halloween", "thanksgivingUS":"Thanksgiving (US)", "ascension":"Ascension",
   "pentecote":"Pentecôte", "lundiPentecote":"Lundi de Pentecôte",
   "nationale":"Fête nationale", "assomption":"Assomption",
   "toussaint":"Toussaint", "armistice":"Armistice 1918",
   "noel":"Noël", "saintSylvestre":"Saint-Sylvestre"
 };
+function thanksgivingUS(year){
+  const d = new Date(year, 10, 1);
+  const firstThu = 1 + ((4 - d.getDay() + 7) % 7);
+  return new Date(year, 10, firstThu + 21);
+}
 function fetesPourAnnee(year){
   const p = datePaques(year);
   const J = (m, d, cle, pats) => ({ cle: cle, nom: FETES_META[cle], date: new Date(year, m, d), pats: pats || [] });
@@ -279,25 +285,56 @@ function fetesPourAnnee(year){
     J(0, 1, "jourAn"),
     J(0, 6, "epiphanie", ["p-galette-rois"]),
     J(1, 2, "chandeleur", ["p-crepes"]),
+    J(1, 14, "saintValentin", ["p-coeurs-saint-valentin"]),
     P(-47, "mardiGras", ["p-beignets"]),
     P(0, "paques", ["p-nid-paques", "p-oeufs-chocolat"]),
     P(1, "lundiPaques", ["p-nid-paques"]),
     J(4, 1, "travail"),
+    J(4, 5, "cincoDeMayo", ["p-churros"]),
     J(4, 8, "victoire"),
     P(39, "ascension"),
     P(49, "pentecote"),
     P(50, "lundiPentecote"),
     J(6, 14, "nationale"),
     J(7, 15, "assomption"),
+    J(9, 31, "halloween", ["p-pumpkin-pie"]),
     J(10, 1, "toussaint"),
     J(10, 11, "armistice"),
+    { cle: "thanksgivingUS", nom: FETES_META["thanksgivingUS"], date: thanksgivingUS(year), pats: ["p-pumpkin-pie"] },
     J(11, 25, "noel", ["p-buche-noel", "p-sables-noel", "p-pain-epices"]),
     J(11, 31, "saintSylvestre", ["p-buche-noel"])
-  ];
+  ].sort((a, b) => a.date - b.date);
 }
 function fetesPourDate(d){
   return fetesPourAnnee(d.getFullYear()).filter(f => f.date.getMonth() === d.getMonth() && f.date.getDate() === d.getDate());
 }
+function fetesAVenir(n){
+  const t = new Date();
+  const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const y = today.getFullYear();
+  return fetesPourAnnee(y).concat(fetesPourAnnee(y + 1))
+    .filter(f => f.date >= today)
+    .sort((a, b) => a.date - b.date)
+    .slice(0, n || 6);
+}
+function rendreFetesAVenir(){
+  const el = $("fetesAVenir");
+  const fs = fetesAVenir(6);
+  if (!fs.length){ el.innerHTML = '<p class="vide">Aucune fête à venir.</p>'; return; }
+  el.innerHTML = fs.map(f =>
+    '<div class="fav-item"><div class="fav-corps"><b>🎉 ' + esc(f.nom) + "</b> — " +
+      f.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + "<br>" +
+      (f.pats && f.pats.length
+        ? f.pats.map(pid => { const p = trouverPatisserie(pid); return p ? '<a class="chip-fete" data-apercu-p="' + pid + '">' + esc(p.nom) + "</a>" : ""; }).filter(Boolean).join(" ")
+        : '<span class="fav-date">aucune pâtisserie liée</span>') +
+    "</div></div>"
+  ).join("");
+  el.querySelectorAll("[data-apercu-p]").forEach(b => b.addEventListener("click", () => {
+    const p = trouverPatisserie(b.dataset.apercuP);
+    if (p) ouvrirApercuPat(p);
+  }));
+}
+
 function pastilleFete(d){
   const fs = fetesPourDate(d);
   return fs.length ? '<span class="pastille fete">🎉 ' + esc(fs[0].nom) + "</span>" : "";
@@ -701,118 +738,84 @@ function rendreCatalogue(){
   }));
 }
 
-/* ---------- vue "Semaine" ---------- */
-function lireSemaine(){ try { return JSON.parse(localStorage.getItem("semaine-v1") || "{}"); } catch(e){ return {}; } }
-function sauverSemaine(s){ localStorage.setItem("semaine-v1", JSON.stringify(s)); }
-function cleSemaine(d){ return "s" + cleJour(d); }
-function getRecetteSemaine(d){
-  const o = lireSemaine()[cleSemaine(d)];
-  if (o != null && RECETTES[o]) return RECETTES[o];
-  return getRecette(d);
-}
-function semaineJours(){
-  const t = new Date();
-  const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
-  const out = [];
-  for (let k = 0; k < 7; k++) out.push(ajouterJours(today, k));
-  return out;
-}
-function optionsRecettes(curRid){
-  const groupes = {};
-  RECETTES.forEach(r => { const o = r.origine || "Autre"; (groupes[o] = groupes[o] || []).push(r); });
-  let html = "";
-  Object.keys(groupes).sort().forEach(o => {
-    html += '<optgroup label="' + esc(o) + '">';
-    groupes[o].forEach(r => { html += '<option value="' + r.rid + '"' + (r.rid === curRid ? " selected" : "") + ">" + esc(r.nom) + "</option>"; });
-    html += "</optgroup>";
+/* ---------- vue "ToDo" : liste de courses des ingrédients des pâtisseries ---------- */
+
+function lireTodoRecettes(){ try { return new Set(JSON.parse(localStorage.getItem("todo-recettes-v1") || "[]")); } catch(e){ return new Set(); } }
+function sauverTodoRecettes(s){ try { localStorage.setItem("todo-recettes-v1", JSON.stringify(Array.from(s))); } catch(e){} }
+function toggleTodoRecette(pid){ const s = lireTodoRecettes(); if (s.has(pid)) s.delete(pid); else s.add(pid); sauverTodoRecettes(s); }
+function lireTodoCoche(){ try { return JSON.parse(localStorage.getItem("todo-coche-v1") || "{}"); } catch(e){ return {}; } }
+function sauverTodoCoche(c){ try { localStorage.setItem("todo-coche-v1", JSON.stringify(c)); } catch(e){} }
+
+function ingredientsTodo(){
+  const sel = lireTodoRecettes();
+  const map = {};
+  PATISSERIES.filter(p => sel.has(p.pid)).forEach(p => {
+    p.ingredients.forEach(i => {
+      if (!map[i.id]) map[i.id] = { id: i.id, nom: (CATALOG[i.id] ? CATALOG[i.id][0] : i.nom), rayon: i.rayon || devinerRayon(i.nom), base: !!i.base, lignes: [] };
+      map[i.id].lignes.push({ qte: qteScalee(i.qte, p.pers), recette: p.nom.split(",")[0] });
+    });
   });
-  return html;
+  return Object.values(map);
 }
-function tirerAleatoireSemaine(d){
-  const o = localStorage.getItem("rand-origine") || "";
-  const t = localStorage.getItem("rand-tag") || "";
-  let pool = RECETTES.filter(r => (!o || r.origine === o) && (!t || (r.tags || []).indexOf(t) >= 0));
-  if (!pool.length) pool = RECETTES.slice();
-  const cur = getRecetteSemaine(d);
-  let pick;
-  do { pick = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && pick.rid === cur.rid);
-  const s = lireSemaine(); s[cleSemaine(d)] = pick.rid; sauverSemaine(s);
+
+function majProgTodo(){
+  const total = $("coursesTodo").querySelectorAll("input[data-ing]").length;
+  const coche = lireTodoCoche();
+  const n = Object.keys(coche).filter(k => coche[k]).length;
+  $("nbIngTodo").textContent = total ? (n + " / " + total + " articles cochés — " + pers + " pers.") : "";
 }
-function rendreSemaine(){
-  const jours = semaineJours();
-  const el = $("listeSemaine");
-  el.innerHTML = jours.map((d, k) => {
-    const r = getRecetteSemaine(d);
-    return '<div class="carte jour-semaine">' +
-      '<div class="js-head"><div>' +
-        '<div class="j">' + d.toLocaleDateString("fr-FR", {weekday:"long"}) + " " + d.getDate() + "</div>" +
-        '<div class="js-nom">' + esc(r.nom) + "</div></div>" +
-        '<div class="actions">' +
-          '<button class="bouton" data-voir="' + k + '">👁 Voir</button>' +
-          '<button class="bouton" data-rand="' + k + '">🎲 Aléatoire</button>' +
-          '<a class="bouton" target="_blank" rel="noopener noreferrer" href="https://www.marmiton.org/recettes/recherche.aspx?aqt=' + encodeURIComponent(r.nom.split(",")[0].trim()) + '">🔎 Marmiton</a>' +
-        "</div></div>" +
-      '<label class="lbl-recette">Choisir une recette dans le catalogue&nbsp;:' +
-        '<select class="selRecette" data-k="' + k + '">' + optionsRecettes(r.rid) + "</select></label>" +
-      '<div class="badges">' +
-        (r.origine ? '<span class="badge">' + esc(r.origine) + "</span>" : "") +
-        (r.tags || []).map(t => '<span class="badge tag">' + esc(t) + "</span>").join("") +
-        '<span class="badge cuisson">Cuisson : ' + r.cuisson + " min</span>" +
-      "</div>" + htmlFeteJour(d) + "</div>";
-  }).join("");
-  el.querySelectorAll("[data-voir]").forEach(b => b.addEventListener("click", () => {
-    const r = getRecetteSemaine(jours[parseInt(b.dataset.voir, 10)]);
-    if (r) ouvrirApercu(r, "semaine");
-  }));
-  el.querySelectorAll("[data-rand]").forEach(b => b.addEventListener("click", () => {
-    tirerAleatoireSemaine(jours[parseInt(b.dataset.rand, 10)]);
-    rendreSemaine();
-  }));
-  el.querySelectorAll(".selRecette").forEach(sel => sel.addEventListener("change", () => {
-    const d = jours[parseInt(sel.dataset.k, 10)];
-    const s = lireSemaine(); s[cleSemaine(d)] = parseInt(sel.value, 10); sauverSemaine(s);
-    rendreSemaine();
+
+function rendreToDo(){
+  const el = $("listeTodoRecettes");
+  const sel = lireTodoRecettes();
+  $("nbTodoRecettes").textContent = sel.size + " / " + PATISSERIES.length + " pâtisserie(s) sélectionnée(s)";
+  el.innerHTML = PATISSERIES.map(p =>
+    '<div class="fav-item">' +
+      '<input type="checkbox" data-todo-pid="' + p.pid + '"' + (sel.has(p.pid) ? " checked" : "") + ">" +
+      '<div class="fav-corps" data-apercu-p="' + p.pid + '"><b>' + esc(p.nom) + '</b>' +
+      '<span class="fav-date">' + (p.fetes || []).map(c => "🎉 " + (FETES_META[c] || c)).join(" · ") + "</span></div>" +
+    "</div>").join("");
+  el.querySelectorAll("[data-todo-pid]").forEach(c => c.addEventListener("change", (ev) => {
+    toggleTodoRecette(ev.target.dataset.todoPid);
+    rendreToDo();
   }));
   el.querySelectorAll("[data-apercu-p]").forEach(b => b.addEventListener("click", () => {
     const p = trouverPatisserie(b.dataset.apercuP);
     if (p) ouvrirApercuPat(p);
   }));
-  rendreCoursesSemaine();
-}
-function ingredientsSemaine(){
-  const map = {};
-  semaineJours().forEach(d => {
-    const r = getRecetteSemaine(d);
-    r.ingredients.forEach(i => {
-      if (!map[i.id]) map[i.id] = { id: i.id, nom: (CATALOG[i.id] ? CATALOG[i.id][0] : i.nom), rayon: i.rayon || devinerRayon(i.nom), base: !!i.base, lignes: [] };
-      map[i.id].lignes.push({ qte: qteScalee(i.qte, r.pers), recette: r.nom.split(",")[0] });
-    });
-  });
-  return Object.values(map);
-}
-function rendreCoursesSemaine(){
-  const ings = ingredientsSemaine();
+
+  const coche = lireTodoCoche();
+  const ings = ingredientsTodo();
   const nonBase = ings.filter(i => !i.base);
-  $("nbIngSemaine").textContent = nonBase.length + " ingrédients — " + pers + " pers.";
   let html = "";
+  if (!sel.size) html = '<p class="vide">Coche des pâtisseries ci-dessus pour générer la liste de courses.</p>';
   RAYON_ORDRE.forEach(rayon => {
     const items = nonBase.filter(i => (i.rayon || "epicerie") === rayon).sort((a, b) => a.nom.localeCompare(b.nom));
     if (!items.length) return;
-    html += '<details class="groupe-rayon" open><summary>' + (RAYONS[rayon] || rayon) + " (" + items.length + ")</summary><div class='corps'>";
+    html += '<div class="rayon"><h4>' + (RAYONS[rayon] || rayon) + " (" + items.length + ")</h4>";
     items.forEach(i => {
-      html += '<div class="article"><span>' + i.lignes.map(l => (l.qte ? "<b>" + esc(l.qte) + "</b> " : "") + esc(i.nom) + " <i>(" + esc(l.recette) + ")</i>").join(" ; ") + "</span></div>";
+      const id = "t-" + i.id;
+      const cocheItem = !!coche[i.id];
+      html += '<label class="article' + (cocheItem ? " coche" : "") + '" for="' + id + '">' +
+        '<input type="checkbox" id="' + id + '" data-ing="' + esc(i.id) + '"' + (cocheItem ? " checked" : "") + ">" +
+        "<span>" + i.lignes.map(l => (l.qte ? "<b>" + esc(l.qte) + "</b> " : "") + esc(i.nom) + ' <i style="color:var(--doux);font-size:.85em">(' + esc(l.recette) + ")</i>").join(" ; ") + "</span></label>";
     });
-    html += "</div></details>";
+    html += "</div>";
   });
-  $("coursesSemaine").innerHTML = html || '<p class="vide">Aucune recette planifiée.</p>';
+  $("coursesTodo").innerHTML = html;
+  $("coursesTodo").querySelectorAll("input[data-ing]").forEach(c => c.addEventListener("change", (ev) => {
+    coche[ev.target.dataset.ing] = ev.target.checked; sauverTodoCoche(coche);
+    ev.target.closest(".article").classList.toggle("coche", ev.target.checked);
+    majProgTodo();
+  }));
+  majProgTodo();
 }
-function exporterSemaine(){
-  const ings = ingredientsSemaine();
+
+function exporterTodo(){
+  const sel = lireTodoRecettes();
+  const ings = ingredientsTodo();
   const nonBase = ings.filter(i => !i.base);
-  const base = ings.filter(i => i.base);
-  const lignes = [];
-  lignes.push("APP CUSINE — Liste de courses de la semaine du " + formatDate(semaineJours()[0]) + " (" + pers + " personnes)");
-  lignes.push("");
+  const lignes = ["REBAKE — ToDo pâtisseries (" + sel.size + " recette(s), " + pers + " pers.)", ""];
   RAYON_ORDRE.forEach(rayon => {
     const items = nonBase.filter(i => (i.rayon || "epicerie") === rayon).sort((a, b) => a.nom.localeCompare(b.nom));
     if (!items.length) return;
@@ -820,15 +823,10 @@ function exporterSemaine(){
     items.forEach(i => lignes.push("- " + i.lignes.map(l => (l.qte ? l.qte + " " : "") + i.nom + " (" + l.recette + ")").join(" ; ")));
     lignes.push("");
   });
-  if (base.length){
-    lignes.push("== BASIQUES (supposés disponibles) ==");
-    base.forEach(i => lignes.push("- " + i.nom));
-  }
-  const txt = lignes.join("\n");
-  const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+  const blob = new Blob([lignes.join("\n")], { type: "text/plain;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "courses-semaine.txt";
+  a.download = "todo-patisseries.txt";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -863,19 +861,27 @@ $("fileImport").addEventListener("change", (ev) => {
 $("modale").addEventListener("click", (ev) => { if (ev.target === $("modale")) fermerModale(); });
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fermerModale(); });
 
-/* init onglet Semaine */
-$("persSemaine").innerHTML = htmlSelectPers();
-$("persSemaine").querySelectorAll(".selPers").forEach(s => s.addEventListener("change", () => {
+/* init onglet ToDo */
+$("persTodo").innerHTML = htmlSelectPers();
+$("persTodo").querySelectorAll(".selPers").forEach(s => s.addEventListener("change", () => {
   pers = parseInt(s.value, 10) || 4;
   localStorage.setItem("pers-v1", String(pers));
-  rendreSemaine();
+  rendreToDo();
 }));
-$("randSemaine").innerHTML = htmlRandFiltres();
-$("randSemaine").querySelectorAll(".selRandO").forEach(s => s.addEventListener("change", () => { localStorage.setItem("rand-origine", s.value); }));
-$("randSemaine").querySelectorAll(".selRandT").forEach(s => s.addEventListener("change", () => { localStorage.setItem("rand-tag", s.value); }));
-$("btnRandomSemaine").addEventListener("click", () => { semaineJours().forEach(d => tirerAleatoireSemaine(d)); rendreSemaine(); });
-$("btnResetSemaine").addEventListener("click", () => { localStorage.removeItem("semaine-v1"); rendreSemaine(); });
-$("btnExportSemaine").addEventListener("click", exporterSemaine);
+$("todoTout").addEventListener("click", () => { const s = lireTodoRecettes(); PATISSERIES.forEach(p => s.add(p.pid)); sauverTodoRecettes(s); rendreToDo(); });
+$("todoRien").addEventListener("click", () => { sauverTodoRecettes(new Set()); rendreToDo(); });
+$("todoCocherTout").addEventListener("click", () => {
+  const c = lireTodoCoche();
+  document.querySelectorAll("#coursesTodo input[data-ing]").forEach(i => { c[i.dataset.ing] = true; i.checked = true; i.closest(".article").classList.add("coche"); });
+  sauverTodoCoche(c); majProgTodo();
+});
+$("todoDecocherTout").addEventListener("click", () => {
+  const c = lireTodoCoche();
+  document.querySelectorAll("#coursesTodo input[data-ing]").forEach(i => { c[i.dataset.ing] = false; i.checked = false; i.closest(".article").classList.remove("coche"); });
+  sauverTodoCoche(c); majProgTodo();
+});
+$("todoImprimer").addEventListener("click", () => window.print());
+$("todoExport").addEventListener("click", exporterTodo);
 
 function rendreTout(){
   $("dateDuJour").textContent = "Aujourd'hui, " + formatDate(new Date()) + " — " + formatDate(dateSelectionnee);
@@ -884,16 +890,16 @@ function rendreTout(){
   $("vue-favoris").classList.toggle("cache", vue !== "favoris");
   $("vue-catalogue").classList.toggle("cache", vue !== "catalogue");
   $("vue-recherche").classList.toggle("cache", vue !== "recherche");
-  $("vue-semaine").classList.toggle("cache", vue !== "semaine");
+  $("vue-todo").classList.toggle("cache", vue !== "todo");
   $("vue-livre").classList.toggle("cache", vue !== "livre");
   $("vue-recherchePat").classList.toggle("cache", vue !== "recherchePat");
-  if (vue === "jour"){ rendreBande(); rendreRecetteJour(); rendreCourses(); }
+  if (vue === "jour"){ rendreBande(); rendreRecetteJour(); rendreCourses(); rendreFetesAVenir(); }
   if (vue === "favoris") rendreFavoris();
   if (vue === "catalogue") rendreCatalogue();
   if (vue === "recherche"){ rendreDispo(RECETTES, ""); rendreResultats(RECETTES, ""); }
   if (vue === "livre") rendreLivre();
   if (vue === "recherchePat"){ rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P"); }
-  if (vue === "semaine") rendreSemaine();
+  if (vue === "todo") rendreToDo();
 }
 
 majCompteur();

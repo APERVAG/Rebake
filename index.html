@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f6b4f">
+<meta name="theme-color" content="#a05a2c">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Rebake — La Recette du Jour & son livre de pâtisseries</title>
+<title>Rebake — Pâtisseries & fêtes</title>
 <style>
   :root{
     --fond:#faf6ef;
@@ -262,8 +262,8 @@
 
   @media print{
     body{background:#fff}
-    header,.semaine,#vue-favoris,#vue-catalogue,#vue-recherche,#vue-recherchePat,#vue-livre,#vue-semaine,#modale,footer,.actions,.lienDemain{display:none !important}
-    #vue-jour .cache{display:none !important}
+    header,.semaine,#vue-favoris,#vue-catalogue,#vue-recherche,#vue-recherchePat,#vue-livre,#vue-todo,#modale,footer,.actions,.lienDemain{display:none !important}
+    #vue-jour .cache,#carteFetes{display:none !important}
     .conteneur{padding:0}
     #courses .carte{box-shadow:none;border:none}
     .article input{accent-color:#000}
@@ -286,9 +286,9 @@
 <body>
 
 <header>
-  <h1>La Recette du Jour</h1>
+  <h1>Rebake — Pâtisseries 🍰</h1>
   <p id="dateDuJour"></p>
-  <p>Un plat équilibré, cuisson &le; 30 min — courses, favoris, recherche par ingrédients, semaine avec jours de fêtes, et un livre de pâtisseries avec tes photos.</p>
+  <p>Un livre de pâtisseries, tes photos de résultats, une liste de courses ToDo et les fêtes du monde entier.</p>
   <nav class="onglets">
     <button class="onglet actif" data-vue="jour">Aujourd'hui</button>
     <button class="onglet" data-vue="favoris">Favoris <span id="nbFav" class="compteur"></span></button>
@@ -296,7 +296,7 @@
     <button class="onglet" data-vue="recherche">Trouver une recette</button>
     <button class="onglet" data-vue="livre">📖 Livre de pâtisseries</button>
     <button class="onglet" data-vue="recherchePat">🔎 Trouver une pâtisserie</button>
-    <button class="onglet" data-vue="semaine">Semaine</button>
+    <button class="onglet" data-vue="todo">ToDo</button>
   </nav>
 </header>
 
@@ -312,6 +312,11 @@
       <section id="recette" class="carte" aria-live="polite"></section>
       <aside id="courses"></aside>
     </main>
+    <div class="carte" id="carteFetes">
+      <h2>🎉 Fêtes à venir</h2>
+      <p class="sous-titre">De partout dans le monde — clique sur une pâtisserie pour voir sa recette.</p>
+      <div id="fetesAVenir"></div>
+    </div>
   </section>
 
   <section id="vue-favoris" class="cache">
@@ -396,30 +401,38 @@
     </div>
   </section>
 
-  <section id="vue-semaine" class="cache">
+  <section id="vue-todo" class="cache">
     <div class="carte">
-      <h2>Préparer ma semaine</h2>
-      <p class="sous-titre">Les 7 prochains jours avec la recette prévue. Chaque jour peut être changé (🎲 respecte les filtres origine / thème ci-dessous). Les quantités exportées suivent le nombre de personnes choisi dans l'onglet « Aujourd'hui ».</p>
+      <h2>ToDo — mes pâtisseries à faire</h2>
+      <p class="sous-titre">Coche les pâtisseries que tu prévois de réaliser : la liste de courses des ingrédients se génère automatiquement ci-dessous.</p>
       <div class="actions">
-        <span id="persSemaine"></span>
-        <div class="rand-groupe" id="randSemaine"></div>
-        <button class="bouton primaire" id="btnRandomSemaine">🎲 Tout tirer au hasard</button>
-        <button class="bouton" id="btnResetSemaine">↺ Réinitialiser la semaine</button>
-        <button class="bouton primaire" id="btnExportSemaine">📥 Exporter la liste de courses de la semaine (.txt)</button>
+        <span id="persTodo"></span>
+        <span class="progression" id="nbTodoRecettes"></span>
+        <button class="bouton" id="todoTout">Tout sélectionner</button>
+        <button class="bouton" id="todoRien">Tout désélectionner</button>
       </div>
-      <div id="listeSemaine"></div>
+      <div id="listeTodoRecettes"></div>
     </div>
     <div class="carte">
-      <h2>Liste de courses de la semaine <span id="nbIngSemaine" class="progression"></span></h2>
-      <div id="coursesSemaine"></div>
+      <h2>Liste de courses (ToDo) <span id="nbIngTodo" class="progression"></span></h2>
+      <div id="coursesTodo"></div>
+      <div class="actions">
+        <button class="bouton" id="todoCocherTout">Tout cocher</button>
+        <button class="bouton" id="todoDecocherTout">Tout décocher</button>
+        <button class="bouton primaire" id="todoImprimer">Imprimer la liste</button>
+        <button class="bouton primaire" id="todoExport">📥 Exporter la liste (.txt)</button>
+      </div>
     </div>
   </section>
+  </section>
+
+</div>  </section>
 
 </div>
 
 <footer>
-  Recettes simples et équilibrées (protéines + légumes + féculents), cuisson &le; 30 minutes.<br>
-  Cuisine française, méditerranéenne, asiatique, créole et d'Europe de l'est — aucune recette américaine.
+  Rebake — des recettes de pâtisserie, un livre de recettes « faites », tes photos, et les jours de fêtes.<br>
+  Tout est stocké localement dans ton navigateur (localStorage).
 </footer>
 
 <div id="modale" class="modale cache">
@@ -427,8 +440,6 @@
 </div>
 
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("service-worker.js");});}</script>
-<script src="data-1.js"></script>
-<script src="data-2.js"></script>
 <script src="data-3.js"></script>
 <script src="app.js"></script>
 

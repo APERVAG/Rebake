@@ -1,13 +1,13 @@
 {
-  "name": "Rebake — La Recette du Jour & son livre de pâtisseries",
+  "name": "Rebake — Pâtisseries & fêtes",
   "short_name": "Rebake",
-  "description": "Une recette de plat équilibré (cuisson ≤ 30 min) par jour, courses du lendemain, favoris, recherche par ingrédients, jours de fêtes et livre de pâtisseries avec photos.",
+  "description": "Livre de pâtisseries : recettes, « faites », photos de tes résultats, ToDo de courses et fêtes du monde entier.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#faf6ef",
-  "theme_color": "#2f6b4f",
+  "background_color": "#faf3ea",
+  "theme_color": "#a05a2c",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }

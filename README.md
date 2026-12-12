@@ -1,6 +1,14 @@
-# Rebake — La Recette du Jour & son Livre de pâtisseries
+# Rebake — Pâtisseries & fêtes 🍰
 
-Une recette de plat équilibré (cuisson ≤ 30 min) par jour, avec la liste de courses cochable pour le lendemain, des favoris, un catalogue filtrable (origine, thème), une recherche par ingrédients disponibles — et un **livre de pâtisseries** : catalogue de pâtisseries à cocher « faite », photo de ton résultat pour chaque recette, recherche de pâtisserie par ingrédients, et les **jours de fêtes** signalés dans le calendrier avec les pâtisseries traditionnelles à essayer (galette des rois à l'Épiphanie, crêpes à la Chandeleur, beignets le Mardi gras, bûche de Noël…).
+Un **livre de pâtisseries** complet : 30 recettes (galette des rois, crêpes, beignets, bûche de Noël, tarte tatin, fondant au chocolat, cookies, fraisier, kouign-amann, canelés, pumpkin pie, churros…), avec pour chacune la possibilité de la cocher « faite » et d'ajouter **une photo de ton résultat final**.
+
+## Fonctions
+
+- **Aujourd'hui** : la pâtisserie du jour + la carte **🎉 Fêtes à venir** (de partout dans le monde : Épiphanie, Saint-Valentin, Chandeleur, Mardi gras, Pâques, Cinco de Mayo, Halloween, Thanksgiving US, Noël…) avec la pâtisserie traditionnelle liée à chaque fête, cliquable pour voir la recette.
+- **📖 Livre de pâtisseries** : le catalogue filtrable par fête, les « faites » et les photos.
+- **🔎 Trouver une pâtisserie** : recherche par ingrédients disponibles.
+- **ToDo** : coche les pâtisseries à faire → la **liste de courses des ingrédients** se génère automatiquement (cochable, imprimable, exportable en .txt).
+- **Favoris** + export/import JSON de toutes tes données (faites, photos, courses cochées).
 
 ## Utiliser l'application en ligne
 
@@ -10,16 +18,11 @@ Sur téléphone (Android / iPhone) : ouvrir ce lien, puis « Ajouter à l'écran
 
 ## Télécharger l'application (fichier unique, fonctionne hors ligne)
 
-- Fichier unique : [app-standalone.html](https://github.com/APERVAG/Rebake/blob/main/app-standalone.html) → bouton « Download » (ou clic droit → « Enregistrer sous » sur le lien raw : https://raw.githubusercontent.com/APERVAG/Rebake/main/app-standalone.html)
-- Tout le dépôt en ZIP : bouton « Code » → « Download ZIP » sur la page du dépôt.
+- Fichier unique : [app-standalone.html](https://github.com/APERVAG/Rebake/blob/main/app-standalone.html) → bouton « Download » (ou [lien raw](https://raw.githubusercontent.com/APERVAG/Rebake/main/app-standalone.html)). Double-clic = ouverture sans connexion Internet.
+- Tout le dépôt en ZIP : bouton « Code » → « Download ZIP ».
 
-Le fichier `app-standalone.html` s'ouvre directement dans n'importe quel navigateur (double-clic), sans connexion Internet. Les fichiers `index.html` + `data-1.js` + `data-2.js` + `data-3.js` + `app.js` servent la version en ligne (GitHub Pages).
-
-## Contenu
-
-- 326 recettes de plats (françaises, méditerranéennes, asiatiques, indiennes, créoles, maghrébines, mexicaines et d'Europe de l'est), cuisson ≤ 30 minutes.
-- 27 recettes de pâtisserie dans le livre (data-3.js).
+Les fichiers `index.html` + `data-3.js` + `app.js` servent la version en ligne (GitHub Pages).
 
 ## Données locales
 
-Favoris, recettes « faites », photos de tes résultats, courses cochées et ingrédients cochés sont stockés localement dans le navigateur (localStorage) et exportables/importables en JSON depuis l'onglet Favoris.
+Tout est stocké localement dans le navigateur (localStorage) : favoris, « faites », photos, ToDo. Export/import JSON dans l'onglet Favoris.
