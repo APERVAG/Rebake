@@ -276,7 +276,7 @@ const FETES_PAYS = {
   "paquesOrthodoxes":"Russie", "maslenitsa":"Russie", "nauryz":"Kazakhstan",
   "enkutatash":"Éthiopie", "festaJunina":"Brésil",
   "anzacDay":"Australie", "australiaDay":"Australie",
-  "sabantuy":"Russie (Tatarstan)", "nardugan":"Russie (Tatarstan)", "tsagaanSar":"Russie (Bouriatie)",
+  "sabantuy":"Russie", "nardugan":"Russie", "tsagaanSar":"Russie",
   "lucia":"Suède", "midsommar":"Suède", "fastelavn":"Danemark", "mai17":"Norvège",
   "heritageDay":"Afrique du Sud", "senorMilagros":"Pérou", "fiestasPatrias":"Chili",
   "velitas":"Colombie", "diaTradicion":"Argentine"
