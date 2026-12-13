@@ -249,7 +249,10 @@ const FETES_META = {
   "saintNicolas":"Saint-Nicolas", "roshHashana":"Rosh Hashana",
   "paquesOrthodoxes":"Pâques orthodoxes", "maslenitsa":"Maslenitsa",
   "nauryz":"Nauryz", "enkutatash":"Enkutatash (Nouvel an éthiopien)",
-  "festaJunina":"Festa Junina (São João)", "anzacDay":"Anzac Day", "australiaDay":"Australia Day"
+  "festaJunina":"Festa Junina (São João)", "anzacDay":"Anzac Day", "australiaDay":"Australia Day",
+  "sabantuy":"Sabantuy", "nardugan":"Nardugan", "tsagaanSar":"Tsagaan Sar",
+  "lucia":"Sainte-Lucie (Luciadagen)", "midsommar":"Midsommar",
+  "fastelavn":"Fastelavn", "mai17":"17 mai (fête nationale norvégienne)"
 };
 /* Pays (ou aire culturelle) d'où vient chaque fête — affiché en pastille */
 const FETES_PAYS = {
@@ -269,7 +272,9 @@ const FETES_PAYS = {
   "saintNicolas":"Allemagne", "roshHashana":"Israël",
   "paquesOrthodoxes":"Russie", "maslenitsa":"Russie", "nauryz":"Kazakhstan",
   "enkutatash":"Éthiopie", "festaJunina":"Brésil",
-  "anzacDay":"Australie", "australiaDay":"Australie"
+  "anzacDay":"Australie", "australiaDay":"Australie",
+  "sabantuy":"Russie (Tatarstan)", "nardugan":"Russie (Tatarstan)", "tsagaanSar":"Russie (Bouriatie)",
+  "lucia":"Suède", "midsommar":"Suède", "fastelavn":"Danemark", "mai17":"Norvège"
 };
 /* Dates des fêtes à calendrier lunaire / hégirien / hébraïque (mois 0-indexé) */
 const FETES_DATES = {
@@ -284,7 +289,8 @@ const FETES_DATES = {
   "miAutomne":       { 2026:[8,25], 2027:[8,15], 2028:[9,3], 2029:[8,22], 2030:[8,12] },
   "roshHashana":     { 2026:[8,11], 2027:[9,1], 2028:[8,20], 2029:[8,9], 2030:[8,28] },
   "paquesOrthodoxes":{ 2026:[3,12], 2027:[4,2], 2028:[3,16], 2029:[3,8], 2030:[3,28] },
-  "maslenitsa":      { 2026:[1,16], 2027:[2,8], 2028:[1,21], 2029:[1,12], 2030:[2,4] }
+  "maslenitsa":      { 2026:[1,16], 2027:[2,8], 2028:[1,21], 2029:[1,12], 2030:[2,4] },
+  "tsagaanSar":      { 2026:[1,18], 2027:[1,7], 2028:[0,26], 2029:[1,13], 2030:[1,3] }
 };
 function thanksgivingUS(year){
   const d = new Date(year, 10, 1);
@@ -303,18 +309,22 @@ function fetesPourAnnee(year){
     J(1, 2, "chandeleur", ["p-crepes"]),
     J(1, 14, "saintValentin", ["p-coeurs-saint-valentin"]),
     P(-47, "mardiGras", ["p-beignets"]),
+    P(-49, "fastelavn", ["p-fastelavnsboller"]),
     P(0, "paques", ["p-nid-paques", "p-oeufs-chocolat"]),
     P(1, "lundiPaques", ["p-nid-paques"]),
     J(2, 17, "saintPatrice", ["p-barmbrack"]),
     J(2, 21, "nowruz", ["p-baklava"]),
-    J(2, 22, "nauryz", ["p-chak-chak"]),
+    J(2, 22, "nauryz", ["p-baursak"]),
     J(3, 25, "anzacDay", ["p-anzac"]),
     J(4, 1, "travail"),
     J(4, 5, "cincoDeMayo", ["p-churros"]),
+    J(4, 17, "mai17", ["p-kransekake"]),
     J(4, 8, "victoire"),
     P(39, "ascension"),
     P(49, "pentecote"),
     P(50, "lundiPentecote"),
+    J(5, 15, "sabantuy", ["p-chak-chak"]),
+    J(5, 24, "midsommar", ["p-jordgubbstarta"]),
     J(5, 24, "festaJunina", ["p-bolo-milho"]),
     J(6, 14, "nationale"),
     J(7, 15, "assomption"),
@@ -325,6 +335,8 @@ function fetesPourAnnee(year){
     J(10, 11, "armistice"),
     { cle: "thanksgivingUS", nom: FETES_META["thanksgivingUS"], date: thanksgivingUS(year), pats: ["p-pumpkin-pie"] },
     J(11, 6, "saintNicolas", ["p-speculoos"]),
+    J(11, 13, "lucia", ["p-lussekatter"]),
+    J(11, 21, "nardugan", ["p-kosh-tele"]),
     J(11, 25, "noel", ["p-buche-noel", "p-sables-noel", "p-pain-epices"]),
     J(11, 31, "saintSylvestre", ["p-buche-noel"]),
     D("nouvelAnChinois", ["p-nian-gao"]),
@@ -338,7 +350,8 @@ function fetesPourAnnee(year){
     D("pessah", ["p-macarons-coco"]),
     D("roshHashana", ["p-gateau-miel"]),
     D("paquesOrthodoxes", ["p-kulich"]),
-    D("maslenitsa", ["p-blinis"])
+    D("maslenitsa", ["p-blinis"]),
+    D("tsagaanSar", ["p-bortsogi"])
   ].filter(Boolean);
   /* les recettes personnelles rattachées à une fête rejoignent le calendrier des défis */
   lirePerso().forEach(p => (p.fetes || []).forEach(c => {
