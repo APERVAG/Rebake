@@ -252,7 +252,10 @@ const FETES_META = {
   "festaJunina":"Festa Junina (São João)", "anzacDay":"Anzac Day", "australiaDay":"Australia Day",
   "sabantuy":"Sabantuy", "nardugan":"Nardugan", "tsagaanSar":"Tsagaan Sar",
   "lucia":"Sainte-Lucie (Luciadagen)", "midsommar":"Midsommar",
-  "fastelavn":"Fastelavn", "mai17":"17 mai (fête nationale norvégienne)"
+  "fastelavn":"Fastelavn", "mai17":"17 mai (fête nationale norvégienne)",
+  "heritageDay":"Journée du patrimoine (Afrique du Sud)", "senorMilagros":"Señor de los Milagros",
+  "fiestasPatrias":"Fiestas Patrias (Chili)", "velitas":"Día de las Velitas",
+  "diaTradicion":"Día de la Tradición (Argentine)"
 };
 /* Pays (ou aire culturelle) d'où vient chaque fête — affiché en pastille */
 const FETES_PAYS = {
@@ -274,7 +277,9 @@ const FETES_PAYS = {
   "enkutatash":"Éthiopie", "festaJunina":"Brésil",
   "anzacDay":"Australie", "australiaDay":"Australie",
   "sabantuy":"Russie (Tatarstan)", "nardugan":"Russie (Tatarstan)", "tsagaanSar":"Russie (Bouriatie)",
-  "lucia":"Suède", "midsommar":"Suède", "fastelavn":"Danemark", "mai17":"Norvège"
+  "lucia":"Suède", "midsommar":"Suède", "fastelavn":"Danemark", "mai17":"Norvège",
+  "heritageDay":"Afrique du Sud", "senorMilagros":"Pérou", "fiestasPatrias":"Chili",
+  "velitas":"Colombie", "diaTradicion":"Argentine"
 };
 /* Dates des fêtes à calendrier lunaire / hégirien / hébraïque (mois 0-indexé) */
 const FETES_DATES = {
@@ -329,22 +334,27 @@ function fetesPourAnnee(year){
     J(6, 14, "nationale"),
     J(7, 15, "assomption"),
     J(8, 11, "enkutatash", ["p-himbasha"]),
+    J(8, 18, "fiestasPatrias", ["p-sopaipillas"]),
+    J(8, 24, "heritageDay", ["p-koeksisters"]),
+    J(9, 18, "senorMilagros", ["p-turon-pepa"]),
     J(9, 31, "halloween", ["p-pumpkin-pie"]),
     J(10, 1, "toussaint"),
     J(10, 2, "diaMuertos", ["p-pan-muerto"]),
+    J(10, 10, "diaTradicion", ["p-alfajores"]),
     J(10, 11, "armistice"),
     { cle: "thanksgivingUS", nom: FETES_META["thanksgivingUS"], date: thanksgivingUS(year), pats: ["p-pumpkin-pie"] },
     J(11, 6, "saintNicolas", ["p-speculoos"]),
+    J(11, 7, "velitas", ["p-bunuelos"]),
     J(11, 13, "lucia", ["p-lussekatter"]),
     J(11, 21, "nardugan", ["p-kosh-tele"]),
-    J(11, 25, "noel", ["p-buche-noel", "p-sables-noel", "p-pain-epices"]),
+    J(11, 25, "noel", ["p-buche-noel", "p-sables-noel", "p-pain-epices", "p-chin-chin"]),
     J(11, 31, "saintSylvestre", ["p-buche-noel"]),
     D("nouvelAnChinois", ["p-nian-gao"]),
     D("diwali", ["p-gulab-jamun"]),
     D("holi", ["p-gujiya"]),
     D("chuseok", ["p-songpyeon"]),
     D("miAutomne", ["p-mooncakes"]),
-    D("aidFitr", ["p-maamoul"]),
+    D("aidFitr", ["p-maamoul", "p-chebakia", "p-kahk"]),
     D("aidAdha", ["p-maamoul"]),
     D("hanouka", ["p-sufganiot"]),
     D("pessah", ["p-macarons-coco"]),
