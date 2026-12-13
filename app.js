@@ -33,6 +33,13 @@ function slug(s){
   lirePerso().forEach(p => { if (!PATISSERIES.some(x => x.pid === p.pid)) PATISSERIES.push(p); });
 })();
 
+/* ---------- recettes supprimées par l'utilisateur (restaurables) ---------- */
+function lireSupprimees(){ try { return JSON.parse(localStorage.getItem("supprimees-v1") || "[]"); } catch(e){ return []; } }
+function sauverSupprimees(l){ localStorage.setItem("supprimees-v1", JSON.stringify(l)); }
+(function(){
+  lireSupprimees().forEach(r => { const i = PATISSERIES.findIndex(p => p.pid === r.pid); if (i >= 0) PATISSERIES.splice(i, 1); });
+})();
+
 /* ---------- quantités selon le nombre de personnes ---------- */
 function qteScalee(qte, base){
   if (!qte) return "";
@@ -141,6 +148,7 @@ function htmlRecette(r, opts){
       '<button class="bouton etoile' + (fav ? " actif" : "") + '" data-fav="' + esc(cle) + '">' +
         (fav ? "★ Retirer des favoris" : "☆ Ajouter aux favoris") + "</button>" +
       '<a class="bouton" target="_blank" rel="noopener noreferrer" href="https://www.marmiton.org/recettes/recherche.aspx?aqt=' + encodeURIComponent(r.nom.split(",")[0].trim()) + '">🔎 Voir sur Marmiton</a>' +
+      (opts.modale ? '<button class="bouton danger" data-suppr-recette="' + esc(r.pid) + '" title="Supprimer de mon livre">🗑 Supprimer</button>' : "") +
       (opts.modale ? '<button class="bouton" data-fermer>Fermer</button>' : "") +
     "</div>" +
     "<h3>Ingrédients</h3><ul class='ingredients'>" +
@@ -169,6 +177,7 @@ function bindCarte(container, r, opts){
     else rendreTout();
   }));
   container.querySelectorAll("[data-fermer]").forEach(b => b.addEventListener("click", fermerModale));
+  container.querySelectorAll("[data-suppr-recette]").forEach(b => b.addEventListener("click", () => supprimerRecette(b.dataset.supprRecette)));
   container.querySelectorAll("[data-photo-input]").forEach(inp => inp.addEventListener("change", (ev) => {
     const f = ev.target.files && ev.target.files[0];
     if (f) ajouterPhoto(ev.target.dataset.photoInput, f, () => {
@@ -368,6 +377,8 @@ function fetesPourAnnee(year){
     const f = liste.find(x => x.cle === c);
     if (f && f.pats.indexOf(p.pid) < 0) f.pats.push(p.pid);
   }));
+  /* les pâtisseries supprimées par l'utilisateur quittent le calendrier */
+  liste.forEach(f => { f.pats = f.pats.filter(pid => PATISSERIES.some(p => p.pid === pid)); });
   return liste.sort((a, b) => a.date - b.date);
 }
 function fetesAVenir(n){
@@ -474,14 +485,55 @@ function enregistrerRecette(p){
   fermerModale();
   rendreTout();
 }
-function supprimerPersoRecette(pid){
+function supprimerRecette(pid){
   const p = trouverPatisserie(pid);
-  if (!p || !p.perso) return;
-  if (!confirm("Supprimer « " + p.nom + " » ?")) return;
-  sauverPerso(lirePerso().filter(x => x.pid !== pid));
+  if (!p) return;
+  if (!confirm("Supprimer « " + p.nom + " » de ton livre ? Tu pourras la restaurer depuis l'onglet Livre.")) return;
+  if (p.perso) sauverPerso(lirePerso().filter(x => x.pid !== pid));
+  const l = lireSupprimees();
+  if (!l.some(x => x.pid === pid)) l.push(p);
+  sauverSupprimees(l);
   const i = PATISSERIES.findIndex(x => x.pid === pid);
   if (i >= 0) PATISSERIES.splice(i, 1);
+  sauverFavoris(lireFavoris().filter(f => f.cle !== cleFav(p)));
+  fermerModale();
   rendreTout();
+}
+function restaurerRecette(pid){
+  const l = lireSupprimees();
+  const r = l.find(x => x.pid === pid);
+  sauverSupprimees(l.filter(x => x.pid !== pid));
+  if (r){
+    if (r.perso){ const lp = lirePerso(); if (!lp.some(x => x.pid === pid)) lp.push(r); sauverPerso(lp); }
+    if (!PATISSERIES.some(x => x.pid === pid)) PATISSERIES.push(r);
+  }
+  rendreTout();
+}
+function ouvrirRestauration(){
+  const l = lireSupprimees();
+  ouvrirModale(
+    '<button class="fermer" data-fermer title="Fermer">✕</button>' +
+    "<h2>Recettes supprimées</h2>" +
+    '<div class="sous-titre">Restaure les recettes que tu veux retrouver dans ton livre.</div>' +
+    (l.length
+      ? l.map(r =>
+        '<div class="fav-item"><div class="fav-corps"><b>' + esc(r.nom) + "</b>" +
+        '<span class="fav-date">' + esc(r.origine || "pâtisserie") + "</span></div>" +
+        '<button class="bouton" data-restaurer="' + esc(r.pid) + '">♻️ Restaurer</button></div>'
+      ).join("")
+      : '<p class="vide">Aucune recette supprimée pour le moment.</p>') +
+    (l.length ? '<div class="actions"><button class="bouton primaire" id="btnToutRestaurer">♻️ Tout restaurer</button></div>' : "")
+  );
+  $("modaleContenu").querySelectorAll("[data-fermer]").forEach(b => b.addEventListener("click", fermerModale));
+  $("modaleContenu").querySelectorAll("[data-restaurer]").forEach(b => b.addEventListener("click", () => {
+    restaurerRecette(b.dataset.restaurer);
+    ouvrirRestauration();
+  }));
+  const tr = $("btnToutRestaurer");
+  if (tr) tr.addEventListener("click", () => {
+    lireSupprimees().slice().forEach(r => restaurerRecette(r.pid));
+    fermerModale();
+  });
 }
 
 function rendreLivre(){
@@ -516,7 +568,8 @@ function rendreLivre(){
         '<button class="bouton" data-apercu-p="' + p.pid + '">Voir la recette</button>' +
         '<button class="bouton etoile' + (estFavori(p) ? " actif" : "") + '" data-favr-p="' + p.pid + '">' + (estFavori(p) ? "★" : "☆") + "</button>" +
         '<button class="bouton" data-selp-p="' + p.pid + '" title="Ajouter à une sélection">🗂</button>' +
-        (p.perso ? '<button class="bouton" data-edit-p="' + p.pid + '">✏️ Modifier</button><button class="bouton danger" data-suppr-p="' + p.pid + '">🗑 Supprimer</button>' : "") +
+        (p.perso ? '<button class="bouton" data-edit-p="' + p.pid + '">✏️ Modifier</button>' : "") +
+        '<button class="bouton danger" data-suppr-p="' + p.pid + '" title="Supprimer de mon livre">🗑</button>' +
       "</div></div>";
   }).join("")) || '<p class="vide">Aucune pâtisserie pour ce filtre.</p>';
   $("listeLivre").querySelectorAll("[data-faite]").forEach(c => c.addEventListener("change", (ev) => {
@@ -536,11 +589,17 @@ function rendreLivre(){
     if (p) ouvrirFormRecette(p);
   }));
   $("listeLivre").querySelectorAll("[data-suppr-p]").forEach(b => b.addEventListener("click", () => {
-    supprimerPersoRecette(b.dataset.supprP);
+    supprimerRecette(b.dataset.supprP);
   }));
   $("listeLivre").querySelectorAll("[data-selp-p]").forEach(b => b.addEventListener("click", () => {
     ouvrirChoixSelection(b.dataset.selpP);
   }));
+  const suppr = lireSupprimees();
+  $("zoneSuppr").innerHTML = suppr.length
+    ? '<button class="bouton" id="btnRestaurer">♻️ ' + suppr.length + " recette" + (suppr.length > 1 ? "s" : "") + " supprimée" + (suppr.length > 1 ? "s" : "") + " — restaurer</button>"
+    : "";
+  const br = $("btnRestaurer");
+  if (br) br.addEventListener("click", ouvrirRestauration);
 }
 
 /* ---------- modale ---------- */
@@ -781,6 +840,7 @@ function rendreResultats(pool, sfx){
         '<button class="bouton" data-apercu="' + x.r.rid + '">Voir la recette</button>' +
         '<button class="bouton etoile' + (estFavori(x.r) ? " actif" : "") + '" data-favr="' + x.r.rid + '">' +
           (estFavori(x.r) ? "★" : "☆") + "</button>" +
+        '<button class="bouton danger" data-suppr-r="' + esc(x.r.pid) + '" title="Supprimer de mon livre">🗑</button>' +
       "</div></div>";
   }).join("");
   $("resultats" + sfx).querySelectorAll("[data-apercu]").forEach(b => b.addEventListener("click", () => {
@@ -791,6 +851,9 @@ function rendreResultats(pool, sfx){
     const r = trouverParRid(parseInt(b.dataset.favr, 10));
     if (r){ toggleFavori(r); ev.target.classList.toggle("actif", estFavori(r));
       ev.target.textContent = estFavori(r) ? "★" : "☆"; }
+  }));
+  $("resultats" + sfx).querySelectorAll("[data-suppr-r]").forEach(b => b.addEventListener("click", () => {
+    supprimerRecette(b.dataset.supprR);
   }));
 }
 
@@ -805,7 +868,8 @@ function exporterDonnees(){
     faites: Array.from(lireFaites()),
     photos: lirePhotos(),
     perso: lirePerso(),
-    selections: lireSelections()
+    selections: lireSelections(),
+    supprimees: lireSupprimees()
   };
   for (let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
@@ -853,6 +917,13 @@ function importerDonnees(file){
         const ids = new Set(l.map(x => x.id));
         data.selections.forEach(x => { if (x && x.id && !ids.has(x.id)) l.push(x); });
         sauverSelections(l);
+      }
+      if (Array.isArray(data.supprimees)){
+        const l = lireSupprimees();
+        const pids = new Set(l.map(x => x.pid));
+        data.supprimees.forEach(x => { if (x && x.pid && !pids.has(x.pid)) l.push(x); });
+        sauverSupprimees(l);
+        l.forEach(r => { const i = PATISSERIES.findIndex(p => p.pid === r.pid); if (i >= 0) PATISSERIES.splice(i, 1); });
       }
       if (data.photos && typeof data.photos === "object"){ const p = lirePhotos(); Object.keys(data.photos).forEach(k => { p[k] = data.photos[k]; }); try { localStorage.setItem("photos-v1", JSON.stringify(p)); } catch(e){} }
       selFav.clear(); majCompteur(); rendreTout();
