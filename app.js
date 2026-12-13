@@ -11,7 +11,8 @@ const CATALOG = {"poulet-blanc":["blancs de poulet","viande","4","poulet"],"poul
 const UN_JOUR = 86400000;
 const RAYON_ORDRE = ["legumes", "viande", "cremerie", "epicerie", "surgeles", "boulangerie", "patisserie"];
 
-let dateSelectionnee = new Date();
+let feteSelection = null; /* fête du défi sélectionnée : { cle, nom, date, pats } */
+let patPid = null;       /* pâtisserie du défi sélectionnée (pid) */
 let vue = "jour";
 let filtreDispo = "";
 let filtreDispoP = "";
@@ -19,7 +20,6 @@ let selFav = new Set();
 let dispo = lireDispo();
 let pers = parseInt(localStorage.getItem("pers-v1"), 10) || 4;
 let lastApercu = null;
-const TAGS = ["chill", "protéiné", "végétarien", "léger", "réconfortant", "express"];
 
 /* ---------- quantités selon le nombre de personnes ---------- */
 function qteScalee(qte, base){
@@ -68,41 +68,16 @@ function htmlSelectPers(){
   const opts = [2, 3, 4, 5, 6, 8].map(n => '<option value="' + n + '"' + (n === pers ? " selected" : "") + ">" + n + "</option>").join("");
   return '<label class="lbl-pers">Personnes&nbsp;: <select class="selPers">' + opts + "</select></label>";
 }
-function htmlRandFiltres(){
-  const origines = Array.from(new Set(RECETTES.map(r => r.origine))).sort();
-  const o = localStorage.getItem("rand-origine") || "";
-  const t = localStorage.getItem("rand-tag") || "";
-  return '<label class="lbl-pers">Origine&nbsp;: <select class="selRandO">' +
-      '<option value="">Toutes</option>' + origines.map(x => '<option value="' + esc(x) + '"' + (x === o ? " selected" : "") + ">" + esc(x) + "</option>").join("") +
-    "</select></label>" +
-    '<label class="lbl-pers">Thème&nbsp;: <select class="selRandT">' +
-      '<option value="">Tous</option>' + TAGS.map(x => '<option value="' + esc(x) + '"' + (x === t ? " selected" : "") + ">" + esc(x) + "</option>").join("") +
-    "</select></label>";
-}
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/* ---------- dates & recettes ---------- */
-function cleJour(d){ return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / UN_JOUR); }
-function ajouterJours(d, n){ const r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate() + n); return r; }
+/* ---------- dates ---------- */
 function formatDate(d){ return d.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); }
-function recetteBase(d){ return RECETTES[((cleJour(d) % RECETTES.length) + RECETTES.length) % RECETTES.length]; }
 
-/* ---------- éditions de la recette du jour ---------- */
+/* ---------- anciennes éditions (conservées pour l'export/import) ---------- */
 function lireEdits(){ try { return JSON.parse(localStorage.getItem("edit-v1") || "{}"); } catch(e){ return {}; } }
-function cleEdit(d){ return "j" + cleJour(d); }
-function getRecette(d){ const o = lireEdits()[cleEdit(d)]; return o ? Object.assign({}, recetteBase(d), o) : recetteBase(d); }
-function hasEdit(d){ return !!lireEdits()[cleEdit(d)]; }
-function sauverEdit(d, data){
-  const e = lireEdits(); e[cleEdit(d)] = data;
-  localStorage.setItem("edit-v1", JSON.stringify(e));
-}
-function supprimerEdit(d){
-  const e = lireEdits(); delete e[cleEdit(d)];
-  localStorage.setItem("edit-v1", JSON.stringify(e));
-}
 
 /* ---------- favoris ---------- */
 function cleFav(r){ return "r" + (r.rid != null ? r.rid : "x" + (r.nom || "")); }
@@ -154,7 +129,6 @@ function htmlRecette(r, opts){
       '<button class="bouton etoile' + (fav ? " actif" : "") + '" data-fav="' + esc(cle) + '">' +
         (fav ? "★ Retirer des favoris" : "☆ Ajouter aux favoris") + "</button>" +
       '<a class="bouton" target="_blank" rel="noopener noreferrer" href="https://www.marmiton.org/recettes/recherche.aspx?aqt=' + encodeURIComponent(r.nom.split(",")[0].trim()) + '">🔎 Voir sur Marmiton</a>' +
-      (opts.editable ? '<div class="rand-groupe" title="Choisis une origine et un thème, puis tire un plat au hasard">' + htmlRandFiltres() + '<button class="bouton primaire" id="btnRandom">🎲 Plat aléatoire</button></div>' : "") +
       (opts.modale ? '<button class="bouton" data-fermer>Fermer</button>' : "") +
     "</div>" +
     "<h3>Ingrédients</h3><ul class='ingredients'>" +
@@ -170,28 +144,12 @@ function htmlRecette(r, opts){
     "</div>";
 }
 
-function tirerAleatoire(d){
-  const o = localStorage.getItem("rand-origine") || "";
-  const t = localStorage.getItem("rand-tag") || "";
-  let pool = RECETTES.filter(r => (!o || r.origine === o) && (!t || (r.tags || []).indexOf(t) >= 0));
-  if (!pool.length) pool = RECETTES.slice();
-  const cur = getRecette(d);
-  let pick;
-  do { pick = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && pick.rid === cur.rid);
-  sauverEdit(d, JSON.parse(JSON.stringify(pick)));
-  rendreTout();
-}
-
 function bindCarte(container, r, opts){
   container.querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", () => {
     toggleFavori(r);
     if (opts && opts.modale) { ouvrirApercu(r, opts.source); }
     else rendreTout();
   }));
-  const br = container.querySelector("#btnRandom");
-  if (br) br.addEventListener("click", () => tirerAleatoire((opts && opts.jour) || dateSelectionnee));
-  container.querySelectorAll(".selRandO").forEach(s => s.addEventListener("change", () => { localStorage.setItem("rand-origine", s.value); }));
-  container.querySelectorAll(".selRandT").forEach(s => s.addEventListener("change", () => { localStorage.setItem("rand-tag", s.value); }));
   container.querySelectorAll(".selPers").forEach(s => s.addEventListener("change", () => {
     pers = parseInt(s.value, 10) || 4;
     localStorage.setItem("pers-v1", String(pers));
@@ -270,7 +228,33 @@ const FETES_META = {
   "pentecote":"Pentecôte", "lundiPentecote":"Lundi de Pentecôte",
   "nationale":"Fête nationale", "assomption":"Assomption",
   "toussaint":"Toussaint", "armistice":"Armistice 1918",
-  "noel":"Noël", "saintSylvestre":"Saint-Sylvestre"
+  "noel":"Noël", "saintSylvestre":"Saint-Sylvestre",
+  "nouvelAnChinois":"Nouvel an chinois", "diwali":"Diwali",
+  "aidFitr":"Aïd el-Fitr", "aidAdha":"Aïd el-Adha",
+  "hanouka":"Hanouka", "pessah":"Pessa'h", "nowruz":"Nowruz"
+};
+/* Pays (ou aire culturelle) d'où vient chaque fête — affiché en pastille */
+const FETES_PAYS = {
+  "jourAn":"Monde", "saintValentin":"Italie", "epiphanie":"France", "chandeleur":"France",
+  "mardiGras":"France", "paques":"Monde chrétien", "lundiPaques":"Monde chrétien",
+  "cincoDeMayo":"Mexique", "travail":"France", "victoire":"France",
+  "halloween":"Irlande", "thanksgivingUS":"États-Unis", "ascension":"Monde chrétien",
+  "pentecote":"Monde chrétien", "lundiPentecote":"Monde chrétien",
+  "nationale":"France", "assomption":"France",
+  "toussaint":"Monde chrétien", "armistice":"France",
+  "noel":"Monde chrétien", "saintSylvestre":"Monde",
+  "nouvelAnChinois":"Chine", "diwali":"Inde",
+  "aidFitr":"Monde musulman", "aidAdha":"Monde musulman",
+  "hanouka":"Israël", "pessah":"Israël", "nowruz":"Iran"
+};
+/* Dates des fêtes à calendrier lunaire / hégirien / hébraïque (mois 0-indexé) */
+const FETES_DATES = {
+  "nouvelAnChinois": { 2026:[1,17], 2027:[1,6], 2028:[0,26], 2029:[1,13], 2030:[1,3] },
+  "diwali":          { 2026:[10,8], 2027:[9,28], 2028:[9,17], 2029:[10,5], 2030:[9,26] },
+  "aidFitr":         { 2026:[2,20], 2027:[2,10], 2028:[1,27], 2029:[1,15], 2030:[1,5] },
+  "aidAdha":         { 2026:[4,27], 2027:[4,17], 2028:[4,6], 2029:[3,25], 2030:[3,14] },
+  "hanouka":         { 2026:[11,5], 2027:[11,25], 2028:[11,13], 2029:[11,2], 2030:[11,20] },
+  "pessah":          { 2026:[3,2], 2027:[3,21], 2028:[3,10], 2029:[2,29], 2030:[3,17] }
 };
 function thanksgivingUS(year){
   const d = new Date(year, 10, 1);
@@ -281,6 +265,7 @@ function fetesPourAnnee(year){
   const p = datePaques(year);
   const J = (m, d, cle, pats) => ({ cle: cle, nom: FETES_META[cle], date: new Date(year, m, d), pats: pats || [] });
   const P = (off, cle, pats) => { const dt = new Date(p.getFullYear(), p.getMonth(), p.getDate()); dt.setDate(dt.getDate() + off); return { cle: cle, nom: FETES_META[cle], date: dt, pats: pats || [] }; };
+  const D = (cle, pats) => { const t = FETES_DATES[cle] && FETES_DATES[cle][year]; return t ? { cle: cle, nom: FETES_META[cle], date: new Date(year, t[0], t[1]), pats: pats || [] } : null; };
   return [
     J(0, 1, "jourAn"),
     J(0, 6, "epiphanie", ["p-galette-rois"]),
@@ -289,6 +274,7 @@ function fetesPourAnnee(year){
     P(-47, "mardiGras", ["p-beignets"]),
     P(0, "paques", ["p-nid-paques", "p-oeufs-chocolat"]),
     P(1, "lundiPaques", ["p-nid-paques"]),
+    J(2, 21, "nowruz", ["p-baklava"]),
     J(4, 1, "travail"),
     J(4, 5, "cincoDeMayo", ["p-churros"]),
     J(4, 8, "victoire"),
@@ -302,11 +288,14 @@ function fetesPourAnnee(year){
     J(10, 11, "armistice"),
     { cle: "thanksgivingUS", nom: FETES_META["thanksgivingUS"], date: thanksgivingUS(year), pats: ["p-pumpkin-pie"] },
     J(11, 25, "noel", ["p-buche-noel", "p-sables-noel", "p-pain-epices"]),
-    J(11, 31, "saintSylvestre", ["p-buche-noel"])
-  ].sort((a, b) => a.date - b.date);
-}
-function fetesPourDate(d){
-  return fetesPourAnnee(d.getFullYear()).filter(f => f.date.getMonth() === d.getMonth() && f.date.getDate() === d.getDate());
+    J(11, 31, "saintSylvestre", ["p-buche-noel"]),
+    D("nouvelAnChinois", ["p-nian-gao"]),
+    D("diwali", ["p-gulab-jamun"]),
+    D("aidFitr", ["p-maamoul"]),
+    D("aidAdha", ["p-maamoul"]),
+    D("hanouka", ["p-sufganiot"]),
+    D("pessah", ["p-macarons-coco"])
+  ].filter(Boolean).sort((a, b) => a.date - b.date);
 }
 function fetesAVenir(n){
   const t = new Date();
@@ -317,37 +306,14 @@ function fetesAVenir(n){
     .sort((a, b) => a.date - b.date)
     .slice(0, n || 6);
 }
-function rendreFetesAVenir(){
-  const el = $("fetesAVenir");
-  const fs = fetesAVenir(6);
-  if (!fs.length){ el.innerHTML = '<p class="vide">Aucune fête à venir.</p>'; return; }
-  el.innerHTML = fs.map(f =>
-    '<div class="fav-item"><div class="fav-corps"><b>🎉 ' + esc(f.nom) + "</b> — " +
-      f.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + "<br>" +
-      (f.pats && f.pats.length
-        ? f.pats.map(pid => { const p = trouverPatisserie(pid); return p ? '<a class="chip-fete" data-apercu-p="' + pid + '">' + esc(p.nom) + "</a>" : ""; }).filter(Boolean).join(" ")
-        : '<span class="fav-date">aucune pâtisserie liée</span>') +
-    "</div></div>"
-  ).join("");
-  el.querySelectorAll("[data-apercu-p]").forEach(b => b.addEventListener("click", () => {
-    const p = trouverPatisserie(b.dataset.apercuP);
-    if (p) ouvrirApercuPat(p);
-  }));
+/* Prochaines fêtes qui ont une pâtisserie liée — le calendrier des défis */
+function defisAVenir(){
+  return fetesAVenir(200).filter(f => f.pats && f.pats.length);
 }
-
-function pastilleFete(d){
-  const fs = fetesPourDate(d);
-  return fs.length ? '<span class="pastille fete">🎉 ' + esc(fs[0].nom) + "</span>" : "";
-}
-function htmlFeteJour(d){
-  const fs = fetesPourDate(d);
-  if (!fs.length) return "";
-  return '<div class="fete-jour">' + fs.map(f =>
-    "🎉 <b>" + esc(f.nom) + "</b>" + (f.pats && f.pats.length
-      ? ' — pâtisserie' + (f.pats.length > 1 ? "s" : "") + " traditionnelle" + (f.pats.length > 1 ? "s" : "") + " à essayer : " +
-        f.pats.map(pid => { const p = trouverPatisserie(pid); return p ? '<a class="chip-fete" data-apercu-p="' + pid + '">' + esc(p.nom) + "</a>" : ""; }).filter(Boolean).join(" ")
-      : "")
-  ).join("<br>") + "</div>";
+function patDuDefi(){
+  if (!feteSelection) return null;
+  if (feteSelection.pats.indexOf(patPid) < 0) patPid = feteSelection.pats[0];
+  return trouverPatisserie(patPid) || trouverPatisserie(feteSelection.pats[0]);
 }
 function ouvrirApercuPat(p){
   lastApercu = { r: p, source: "livre" };
@@ -410,69 +376,79 @@ function ouvrirApercu(r, source){
   bindCarte($("modaleContenu"), r, {modale: true, source: source});
 }
 
-/* ---------- vue "Aujourd'hui" ---------- */
+/* ---------- vue "Mes Défis" : calendrier des fêtes du monde ---------- */
 function rendreBande(){
   const el = $("bandeJours");
   el.innerHTML = "";
-  for (let i = -3; i <= 3; i++){
-    const d = ajouterJours(dateSelectionnee, i);
-    const r = getRecette(d);
-    const div = document.createElement("div");
-    div.className = "jour" + (i === 0 ? " actif" : "");
-    div.innerHTML =
-      '<div class="j">' + d.toLocaleDateString("fr-FR", {weekday:"long"}) + '</div>' +
-      '<div class="n">' + d.getDate() + '</div>' +
-      '<div class="plat" title="' + esc(r.nom) + '">' + esc(r.nom.split(",")[0]) + '</div>' +
-      (i === 0 ? '<span class="pastille">aujourd\'hui</span>' : (i === 1 ? '<span class="pastille">demain</span>' : "")) + pastilleFete(d);
-    div.addEventListener("click", () => { dateSelectionnee = d; rendreTout(); });
-    el.appendChild(div);
+  const fs = defisAVenir();
+  if (!fs.some(f => feteSelection && f.cle === feteSelection.cle && f.date.getTime() === feteSelection.date.getTime())){
+    feteSelection = fs[0] || null;
+    patPid = feteSelection ? feteSelection.pats[0] : null;
   }
+  const t = new Date();
+  const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  fs.forEach(f => {
+    const p = trouverPatisserie(f.pats[0]);
+    const actif = feteSelection && f.cle === feteSelection.cle && f.date.getTime() === feteSelection.date.getTime();
+    const nbJours = Math.round((f.date - today) / UN_JOUR);
+    const div = document.createElement("div");
+    div.className = "jour" + (actif ? " actif" : "");
+    div.innerHTML =
+      '<div class="j">' + esc(f.nom) + '</div>' +
+      '<div class="n">' + f.date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + '</div>' +
+      '<div class="plat" title="' + esc(p ? p.nom : "") + '">' + esc(p ? p.nom.split(",")[0] : "—") + '</div>' +
+      '<span class="pastille pays">' + esc(FETES_PAYS[f.cle] || "") + '</span>' +
+      (nbJours <= 0 ? '<span class="pastille">aujourd\'hui 🎉</span>' : '<span class="pastille">J-' + nbJours + '</span>');
+    div.addEventListener("click", () => { feteSelection = f; patPid = f.pats[0]; rendreTout(); });
+    el.appendChild(div);
+  });
 }
 
 function rendreRecetteJour(){
-  const r = getRecette(dateSelectionnee);
   const el = $("recette");
-  el.innerHTML = htmlRecette(r, {editable: true, jour: dateSelectionnee}) +
-    (hasEdit(dateSelectionnee) ? '<p class="aide">Ce plat du jour a été tiré au hasard — <a href="#" id="lienReset">revenir à la recette du jour</a>.</p>' : "");
-  bindCarte(el, r, {jour: dateSelectionnee});
-  const lr = $("lienReset");
-  if (lr) lr.addEventListener("click", (ev) => { ev.preventDefault(); supprimerEdit(dateSelectionnee); rendreTout(); });
+  const f = feteSelection;
+  const p = patDuDefi();
+  if (!f || !p){
+    el.innerHTML = '<h2>Mes Défis</h2><p class="vide">Aucune fête à venir avec une pâtisserie pour le moment.</p>';
+    return;
+  }
+  el.innerHTML =
+    '<div class="fete-jour">🎯 <b>Défi : ' + esc(f.nom) + '</b> — ' + formatDate(f.date) +
+    ' <span class="pastille pays">' + esc(FETES_PAYS[f.cle] || "") + '</span></div>' +
+    (f.pats.length > 1
+      ? '<div class="actions" style="margin:10px 0 0">' + f.pats.map(pid => {
+          const pp = trouverPatisserie(pid);
+          return pp ? '<button class="chip-fete' + (pid === patPid ? " actif" : "") + '" data-pat-pid="' + pid + '">' + esc(pp.nom) + "</button>" : "";
+        }).filter(Boolean).join(" ") + "</div>"
+      : "") +
+    htmlRecette(p, { source: f.nom });
+  bindCarte(el, p, {});
+  el.querySelectorAll("[data-pat-pid]").forEach(b => b.addEventListener("click", () => {
+    patPid = b.dataset.patPid;
+    rendreTout();
+  }));
 }
 
-/* ---------- liste de courses (demain) ---------- */
-function cleCourses(d){ return "courses-" + d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
-function lireCourses(d){ try { return JSON.parse(localStorage.getItem(cleCourses(d)) || "null"); } catch(e){ return null; } }
-function sauverCourses(d, v){ localStorage.setItem(cleCourses(d), JSON.stringify(v)); }
+/* ---------- liste de courses du défi ---------- */
+function cleCoursesDefi(p){ return "courses-defi-" + p.pid; }
+function lireCoursesDefi(p){ try { return JSON.parse(localStorage.getItem(cleCoursesDefi(p)) || "null"); } catch(e){ return null; } }
+function sauverCoursesDefi(p, v){ localStorage.setItem(cleCoursesDefi(p), JSON.stringify(v)); }
 
 function rendreCourses(){
-  const demain = ajouterJours(dateSelectionnee, 1);
-  const r = getRecette(demain);
-  const coche = lireCourses(demain) || r.ingredients.map(() => false);
-  while (coche.length < r.ingredients.length) coche.push(false);
+  const f = feteSelection;
+  const p = patDuDefi();
+  const el = $("courses");
+  if (!f || !p){ el.innerHTML = ""; return; }
+  const coche = lireCoursesDefi(p) || p.ingredients.map(() => false);
+  while (coche.length < p.ingredients.length) coche.push(false);
 
   const groupes = {};
-  r.ingredients.forEach((ing, i) => { (groupes[ing.rayon] = groupes[ing.rayon] || []).push({ing: ing, i: i}); });
-
-  const cardDemain =
-    '<div class="carte">' +
-    "<h2>Demain — le plat prévu</h2>" +
-    '<div class="sous-titre">' + formatDate(demain) + "</div>" +
-    '<p class="plat-demain">' + esc(r.nom) + "</p>" +
-    htmlBadges(r) +
-    "<h3>Il faudra pour cette recette :</h3>" +
-    '<ul class="ingredients">' +
-      r.ingredients.map(i => "<li>" + qteHtml(i, r) + esc(i.nom) + "</li>").join("") +
-    "</ul>" +
-    '<div class="actions"><div class="rand-groupe" title="Choisis une origine et un thème, puis tire un plat au hasard pour demain">' +
-      htmlRandFiltres() + '<button class="bouton primaire" id="btnRandomDemain">🎲 Plat aléatoire pour demain</button>' +
-    "</div></div>" +
-    '<a class="lienDemain" id="voirDemain">Voir la recette complète de demain →</a>' +
-    "</div>";
+  p.ingredients.forEach((ing, i) => { (groupes[ing.rayon] = groupes[ing.rayon] || []).push({ing: ing, i: i}); });
 
   let html =
     '<div class="carte">' +
-    "<h2>Liste de courses pour demain</h2>" +
-    '<div class="sous-titre">À prévoir la veille — pour le plat du <b>' + formatDate(demain) + "</b> :<br><i>" + esc(r.nom) + "</i></div>" +
+    "<h2>Liste de courses du défi</h2>" +
+    '<div class="sous-titre">Pour <b>' + esc(f.nom) + "</b> — " + formatDate(f.date) + " :<br><i>" + esc(p.nom) + "</i></div>" +
     '<span class="progression" id="prog"></span><div id="rayons">';
   RAYON_ORDRE.forEach(rayon => {
     if (!groupes[rayon]) return;
@@ -481,7 +457,7 @@ function rendreCourses(){
       const id = "c-" + g.i;
       html += '<label class="article' + (coche[g.i] ? " coche" : "") + '" for="' + id + '">' +
         '<input type="checkbox" id="' + id + '"' + (coche[g.i] ? " checked" : "") + ">" +
-        "<span>" + qteHtml(g.ing, r) + esc(g.ing.nom) + "</span></label>";
+        "<span>" + qteHtml(g.ing, p) + esc(g.ing.nom) + "</span></label>";
     });
     html += "</div>";
   });
@@ -492,35 +468,30 @@ function rendreCourses(){
       '<button class="bouton primaire" id="imprimer">Imprimer la liste</button>' +
     "</div>" +
     "</div>";
-  $("courses").innerHTML = cardDemain + html;
+  el.innerHTML = html;
 
   const majProg = () => {
     const n = coche.filter(Boolean).length;
     $("prog").textContent = n + " / " + coche.length + " articles cochés";
   };
   majProg();
-  r.ingredients.forEach((ing, i) => {
+  p.ingredients.forEach((ing, i) => {
     $("c-" + i).addEventListener("change", (ev) => {
-      coche[i] = ev.target.checked; sauverCourses(demain, coche);
+      coche[i] = ev.target.checked; sauverCoursesDefi(p, coche);
       ev.target.closest(".article").classList.toggle("coche", coche[i]); majProg();
     });
   });
   $("toutCocher").addEventListener("click", () => {
-    coche.fill(true); sauverCourses(demain, coche);
+    coche.fill(true); sauverCoursesDefi(p, coche);
     document.querySelectorAll("#rayons input").forEach(c => { c.checked = true; c.closest(".article").classList.add("coche"); });
     majProg();
   });
   $("toutDecocher").addEventListener("click", () => {
-    coche.fill(false); sauverCourses(demain, coche);
+    coche.fill(false); sauverCoursesDefi(p, coche);
     document.querySelectorAll("#rayons input").forEach(c => { c.checked = false; c.closest(".article").classList.remove("coche"); });
     majProg();
   });
   $("imprimer").addEventListener("click", () => window.print());
-  $("voirDemain").addEventListener("click", () => { dateSelectionnee = demain; rendreTout(); window.scrollTo({top: 0}); });
-  const brd = $("btnRandomDemain");
-  if (brd) brd.addEventListener("click", () => tirerAleatoire(demain));
-  document.querySelectorAll("#courses .selRandO").forEach(s => s.addEventListener("change", () => { localStorage.setItem("rand-origine", s.value); }));
-  document.querySelectorAll("#courses .selRandT").forEach(s => s.addEventListener("change", () => { localStorage.setItem("rand-tag", s.value); }));
 }
 
 /* ---------- vue "Favoris" ---------- */
@@ -794,9 +765,9 @@ function exporterTodo(){
 }
 
 /* ---------- navigation ---------- */
-document.querySelectorAll(".onglet").forEach(b => b.addEventListener("click", () => { vue = b.dataset.vue; if (vue === "jour") dateSelectionnee = new Date(); rendreTout(); }));
-$("avant").addEventListener("click", () => { dateSelectionnee = ajouterJours(dateSelectionnee, -1); rendreTout(); });
-$("apres").addEventListener("click", () => { dateSelectionnee = ajouterJours(dateSelectionnee, 1); rendreTout(); });
+document.querySelectorAll(".onglet").forEach(b => b.addEventListener("click", () => { vue = b.dataset.vue; rendreTout(); }));
+$("avant").addEventListener("click", () => { $("bandeJours").scrollBy({ left: -170, behavior: "smooth" }); });
+$("apres").addEventListener("click", () => { $("bandeJours").scrollBy({ left: 170, behavior: "smooth" }); });
 $("filtreIngP").addEventListener("input", (ev) => { filtreDispoP = ev.target.value; rendreDispo(PATISSERIES, "P"); });
 $("dispoToutP").addEventListener("click", () => {
   construireDispo(PATISSERIES).forEach(i => dispo.add(i.id));
@@ -837,14 +808,14 @@ $("todoImprimer").addEventListener("click", () => window.print());
 $("todoExport").addEventListener("click", exporterTodo);
 
 function rendreTout(){
-  $("dateDuJour").textContent = "Aujourd'hui, " + formatDate(new Date()) + " — " + formatDate(dateSelectionnee);
+  $("dateDuJour").textContent = "Aujourd'hui, " + formatDate(new Date()) + (feteSelection ? " — mon défi : " + feteSelection.nom : "");
   document.querySelectorAll(".onglet").forEach(b => b.classList.toggle("actif", b.dataset.vue === vue));
   $("vue-jour").classList.toggle("cache", vue !== "jour");
   $("vue-favoris").classList.toggle("cache", vue !== "favoris");
   $("vue-todo").classList.toggle("cache", vue !== "todo");
   $("vue-livre").classList.toggle("cache", vue !== "livre");
   $("vue-recherchePat").classList.toggle("cache", vue !== "recherchePat");
-  if (vue === "jour"){ rendreBande(); rendreRecetteJour(); rendreCourses(); rendreFetesAVenir(); }
+  if (vue === "jour"){ rendreBande(); rendreRecetteJour(); rendreCourses(); }
   if (vue === "favoris") rendreFavoris();
   if (vue === "livre") rendreLivre();
   if (vue === "recherchePat"){ rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P"); }
