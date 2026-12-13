@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#a05a2c">
+<meta name="theme-color" content="#c2185b">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>Rebake — Pâtisseries & fêtes</title>
 <style>
   :root{
-    --fond:#faf6ef;
+    --fond:#fdf5f8;
     --carte:#ffffff;
-    --texte:#2d2a26;
-    --doux:#6f6a61;
-    --caramel:#a05a2c;
-    --caramel-fond:#f6e8d4;
-    --toffee:#c9822e;
-    --toffee-fond:#faeeda;
-    --bord:#e8e0d2;
+    --texte:#33262c;
+    --doux:#83707a;
+    --rose:#c2185b;
+    --rose-fond:#f9dfee;
+    --framboise:#d6578d;
+    --framboise-fond:#fbe7f1;
+    --bord:#f0dce5;
     --ombre:0 2px 10px rgba(45,42,38,.07);
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -28,7 +28,7 @@
     line-height:1.55;
   }
   header{
-    background:linear-gradient(120deg,var(--caramel),var(--toffee));
+    background:linear-gradient(120deg,var(--rose),var(--framboise));
     color:#fff;
     padding:28px 20px 22px;
     text-align:center;
@@ -50,7 +50,7 @@
     width:38px;height:38px;border-radius:50%;font-size:1.1rem;cursor:pointer;
     box-shadow:var(--ombre);
   }
-  .fleche:hover{border-color:var(--caramel);color:var(--caramel)}
+  .fleche:hover{border-color:var(--rose);color:var(--rose)}
   #bandeJours{display:flex;gap:8px;flex:1;overflow-x:auto;padding:4px 2px}
   .jour{
     flex:0 0 132px;min-width:132px;
@@ -67,11 +67,11 @@
     font-size:.68rem;color:var(--doux);margin-top:2px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .jour.actif{border:2px solid var(--caramel);background:var(--caramel-fond)}
-  .jour.actif .n{color:var(--caramel)}
+  .jour.actif{border:2px solid var(--rose);background:var(--rose-fond)}
+  .jour.actif .n{color:var(--rose)}
   .jour .pastille{
-    display:inline-block;margin-top:4px;font-size:.62rem;background:var(--toffee-fond);
-    color:var(--toffee);border-radius:20px;padding:1px 8px;font-weight:600;
+    display:inline-block;margin-top:4px;font-size:.62rem;background:var(--framboise-fond);
+    color:var(--framboise);border-radius:20px;padding:1px 8px;font-weight:600;
   }
 
   main{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
@@ -81,15 +81,15 @@
     background:var(--carte);border:1px solid var(--bord);border-radius:16px;
     padding:22px 24px;box-shadow:var(--ombre);margin-bottom:20px;
   }
-  .carte h2{font-size:1.35rem;color:var(--caramel);margin-bottom:4px}
+  .carte h2{font-size:1.35rem;color:var(--rose);margin-bottom:4px}
   .sous-titre{color:var(--doux);font-size:.9rem;margin-bottom:14px}
 
   .badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
   .badge{
     font-size:.78rem;font-weight:600;border-radius:20px;padding:4px 12px;
-    background:var(--caramel-fond);color:var(--caramel);border:1px solid #e9d6b8;
+    background:var(--rose-fond);color:var(--rose);border:1px solid #f2c6da;
   }
-  .badge.cuisson{background:var(--toffee-fond);color:var(--toffee);border-color:#f0d9bd}
+  .badge.cuisson{background:var(--framboise-fond);color:var(--framboise);border-color:#f5cfe0}
 
   h3{
     font-size:1rem;color:var(--texte);margin:18px 0 8px;
@@ -102,20 +102,20 @@
   }
   ul.ingredients li::before{
     content:"";position:absolute;left:2px;top:11px;width:8px;height:8px;
-    border-radius:50%;background:var(--toffee);
+    border-radius:50%;background:var(--framboise);
   }
-  ul.ingredients li b{color:var(--caramel)}
+  ul.ingredients li b{color:var(--rose)}
   ol.etapes{padding-left:22px}
   ol.etapes li{margin-bottom:9px;font-size:.95rem;padding-left:4px}
-  ol.etapes li::marker{font-weight:700;color:var(--toffee)}
+  ol.etapes li::marker{font-weight:700;color:var(--framboise)}
 
   .astuce{
-    margin-top:16px;background:var(--caramel-fond);border-left:4px solid var(--caramel);
-    border-radius:0 10px 10px 0;padding:10px 14px;font-size:.88rem;color:var(--caramel);
+    margin-top:16px;background:var(--rose-fond);border-left:4px solid var(--rose);
+    border-radius:0 10px 10px 0;padding:10px 14px;font-size:.88rem;color:var(--rose);
   }
 
   /* Liste de courses */
-  #courses .carte{border-top:5px solid var(--toffee)}
+  #courses .carte{border-top:5px solid var(--framboise)}
   .rayon{margin-bottom:14px}
   .rayon h4{
     font-size:.82rem;text-transform:uppercase;letter-spacing:.6px;color:var(--doux);
@@ -126,18 +126,18 @@
     font-size:.93rem;cursor:pointer;
   }
   .article:hover{background:var(--fond)}
-  .article input{width:16px;height:16px;accent-color:var(--caramel);cursor:pointer;flex:0 0 auto}
+  .article input{width:16px;height:16px;accent-color:var(--rose);cursor:pointer;flex:0 0 auto}
   #rayons .article.coche{color:var(--doux);text-decoration:line-through}
   .jour-semaine{padding:14px 16px}
   .js-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-  .js-head .j{font-weight:700;color:var(--caramel);text-transform:capitalize}
+  .js-head .j{font-weight:700;color:var(--rose);text-transform:capitalize}
   .js-nom{font-size:1.05rem;font-weight:600;margin-top:2px}
   .lbl-recette{display:block;margin-top:10px;font-size:.85rem;font-weight:600;color:var(--doux)}
   .selRecette{width:100%;margin-top:5px;padding:7px 8px;border:1px solid var(--bord);border-radius:8px;background:#fff;font-size:.9rem;color:var(--texte)}
   #listeSemaine .carte{margin-bottom:10px}
   #coursesSemaine .article span i{color:var(--doux);font-size:.85em}
   .progression{
-    font-size:.82rem;font-weight:600;color:var(--caramel);background:var(--caramel-fond);
+    font-size:.82rem;font-weight:600;color:var(--rose);background:var(--rose-fond);
     border-radius:20px;padding:3px 12px;display:inline-block;margin-bottom:12px;
   }
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -145,11 +145,11 @@
     border:1px solid var(--bord);background:var(--carte);border-radius:10px;
     padding:8px 14px;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--texte);
   }
-  .bouton:hover{border-color:var(--caramel);color:var(--caramel)}
-  .bouton.primaire{background:var(--caramel);border-color:var(--caramel);color:#fff}
-  .bouton.primaire:hover{background:#82471f;color:#fff}
+  .bouton:hover{border-color:var(--rose);color:var(--rose)}
+  .bouton.primaire{background:var(--rose);border-color:var(--rose);color:#fff}
+  .bouton.primaire:hover{background:#96124a;color:#fff}
   .lienDemain{
-    display:inline-block;margin-top:12px;font-size:.85rem;color:var(--toffee);
+    display:inline-block;margin-top:12px;font-size:.85rem;color:var(--framboise);
     font-weight:600;text-decoration:none;cursor:pointer;
   }
   .lienDemain:hover{text-decoration:underline}
@@ -173,8 +173,8 @@
     border-radius:20px;padding:7px 16px;font-size:.88rem;font-weight:600;cursor:pointer;
   }
   .onglet:hover{background:rgba(255,255,255,.28)}
-  .onglet.actif{background:#fff;color:var(--caramel)}
-  .compteur{background:var(--toffee);color:#fff;border-radius:12px;padding:0 7px;font-size:.75rem;margin-left:4px}
+  .onglet.actif{background:#fff;color:var(--rose)}
+  .compteur{background:var(--framboise);color:#fff;border-radius:12px;padding:0 7px;font-size:.75rem;margin-left:4px}
   .cache{display:none !important}
 
   /* Champs & formulaires */
@@ -182,7 +182,7 @@
     width:100%;padding:9px 12px;border:1px solid var(--bord);border-radius:10px;
     font-size:.92rem;margin:6px 0 14px;background:#fff;color:var(--texte);
   }
-  .champ:focus{outline:2px solid var(--caramel);border-color:var(--caramel)}
+  .champ:focus{outline:2px solid var(--rose);border-color:var(--rose)}
   .form-edit label{display:block;font-size:.85rem;font-weight:600;color:var(--doux);margin-bottom:12px}
   .form-edit textarea{
     width:100%;padding:9px 12px;border:1px solid var(--bord);border-radius:10px;
@@ -197,26 +197,26 @@
   /* Boutons spéciaux */
   .bouton.danger{border-color:#e5b4b0;color:#b3261e}
   .bouton.danger:hover{border-color:#b3261e;background:#fbeeed}
-  .bouton.etoile.actif{background:var(--toffee-fond);border-color:var(--toffee);color:var(--toffee)}
+  .bouton.etoile.actif{background:var(--framboise-fond);border-color:var(--framboise);color:var(--framboise)}
 
   /* Favoris */
   .fav-item{
     display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--bord);
     border-radius:12px;margin-bottom:8px;background:#fff;
   }
-  .fav-item input{width:17px;height:17px;accent-color:var(--caramel);flex:0 0 auto}
+  .fav-item input{width:17px;height:17px;accent-color:var(--rose);flex:0 0 auto}
   .fav-corps{flex:1;cursor:pointer}
-  .fav-corps:hover b{color:var(--caramel)}
+  .fav-corps:hover b{color:var(--rose)}
   .fav-date{display:block;font-size:.75rem;color:var(--doux)}
   .vide{color:var(--doux);font-size:.92rem;padding:14px 4px}
 
   /* Recherche par ingrédients */
   .groupe-rayon{border:1px solid var(--bord);border-radius:12px;margin-bottom:10px;background:#fff}
   .groupe-rayon summary{
-    cursor:pointer;padding:9px 14px;font-weight:700;font-size:.85rem;color:var(--caramel);
+    cursor:pointer;padding:9px 14px;font-weight:700;font-size:.85rem;color:var(--rose);
     list-style:none;user-select:none;
   }
-  .groupe-rayon summary::before{content:"▸ ";color:var(--toffee)}
+  .groupe-rayon summary::before{content:"▸ ";color:var(--framboise)}
   .groupe-rayon[open] summary::before{content:"▾ "}
   .groupe-rayon .corps{padding:4px 14px 12px;columns:2;column-gap:24px}
   @media (max-width:640px){.groupe-rayon .corps{columns:1}}
@@ -226,12 +226,12 @@
   .plat-demain{font-size:1.08rem;font-weight:700;color:var(--texte);margin:2px 0 8px}
 
   /* Origine / thèmes / personnes */
-  .badge.tag{background:#f3efe4;border-color:#e3d9bd;color:#8a6d1f}
+  .badge.tag{background:#f9eef3;border-color:#eccfdd;color:#a34568}
   .lbl-pers{font-size:.85rem;font-weight:600;color:var(--doux);display:inline-flex;align-items:center;gap:6px}
   .selPers{padding:7px 10px;border:1px solid var(--bord);border-radius:8px;background:#fff;font-size:.88rem;color:var(--texte);cursor:pointer}
   .rand-groupe{
     display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
-    padding:7px 12px;border:1.5px dashed var(--toffee);border-radius:12px;background:var(--toffee-fond);
+    padding:7px 12px;border:1.5px dashed var(--framboise);border-radius:12px;background:var(--framboise-fond);
   }
 
   /* Résultats */
@@ -241,9 +241,9 @@
   }
   .resultat h3{font-size:1.02rem;color:var(--texte);border:none;margin:0 0 6px;padding:0}
   .resultat h3 a{color:inherit;text-decoration:none;cursor:pointer}
-  .resultat h3 a:hover{color:var(--caramel)}
+  .resultat h3 a:hover{color:var(--rose)}
   .manque{font-size:.8rem;font-weight:600;border-radius:14px;padding:2px 10px;display:inline-block;margin:2px 6px 6px 0}
-  .manque.ok{background:var(--caramel-fond);color:var(--caramel)}
+  .manque.ok{background:var(--rose-fond);color:var(--rose)}
   .manque.ko{background:#fbeeed;color:#b3261e}
   .etiquettes{font-size:.78rem;color:var(--doux);margin-bottom:6px}
   .resultat .actions{margin-top:6px}
@@ -277,12 +277,12 @@
   .livre-item.faite{opacity:.72}
   .livre-item.faite h3 a{text-decoration:line-through}
   .photo-recette{max-width:100%;max-height:320px;border-radius:12px;margin-top:10px;border:1px solid var(--bord);display:block}
-  .fete-jour{margin-top:10px;background:#fdf3e0;border:1px solid #f0d9bd;border-radius:10px;padding:8px 12px;font-size:.88rem}
-  .chip-fete{display:inline-block;background:#fff;border:1px solid var(--toffee);color:var(--toffee);border-radius:20px;padding:2px 10px;margin:2px 4px 0 6px;font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none}
-  .chip-fete:hover{background:var(--toffee-fond)}
-  .chip-fete.actif{background:var(--toffee-fond);font-weight:700}
-  .pastille.pays{background:var(--caramel-fond);color:var(--caramel)}
-  .pastille.fete{background:var(--toffee-fond);color:var(--caramel)}
+  .fete-jour{margin-top:10px;background:#fdf0f6;border:1px solid #f2c9dc;border-radius:10px;padding:8px 12px;font-size:.88rem}
+  .chip-fete{display:inline-block;background:#fff;border:1px solid var(--framboise);color:var(--framboise);border-radius:20px;padding:2px 10px;margin:2px 4px 0 6px;font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none}
+  .chip-fete:hover{background:var(--framboise-fond)}
+  .chip-fete.actif{background:var(--framboise-fond);font-weight:700}
+  .pastille.pays{background:var(--rose-fond);color:var(--rose)}
+  .pastille.fete{background:var(--framboise-fond);color:var(--rose)}
 </style>
 </head>
 <body>
@@ -338,8 +338,9 @@
   <section id="vue-livre" class="cache">
     <div class="carte">
       <h2>Mon livre de pâtisseries</h2>
-      <p class="sous-titre">Toutes les recettes de pâtisserie. Coche celles que tu as déjà faites, et ajoute une photo de ton résultat depuis la recette (bouton 📷).</p>
+      <p class="sous-titre">Toutes les recettes de pâtisserie — les tiennes comprises. Coche celles que tu as déjà faites, et ajoute une photo de ton résultat depuis la recette (bouton 📷).</p>
       <div class="actions">
+        <button class="bouton primaire" id="btnAjoutRecette">➕ Ajouter une recette</button>
         <label class="lbl-pers">Fête&nbsp;: <select id="filtreFete" class="selPers"></select></label>
         <span class="progression" id="nbLivre"></span>
       </div>
@@ -437,7 +438,16 @@ const PATISSERIES = [
 {"rid":1033,"type":"patisserie","origine":"Liban","tags":["pâtisserie"],"pid":"p-maamoul","nom":"Maamouls aux dattes (Aïd)","prep":30,"cuisson":15,"pers":8,"fetes":["aidFitr","aidAdha"],"astuce":"Le vrai maamoul porte le motif du moule en bois ; à défaut, marquez les boules avec les dents d'une fourchette.","ingredients":[{"id":"semoule-fine","qte":"200 g","nom":"semoule de blé fine","rayon":"epicerie"},{"id":"farine","qte":"100 g","nom":"farine","rayon":"epicerie"},{"id":"beurre","qte":"120 g","nom":"beurre fondu","rayon":"cremerie"},{"id":"sucre-blanc","qte":"2 c. à soupe","nom":"sucre blanc","rayon":"epicerie"},{"id":"fleur-oranger","qte":"2 c. à soupe","nom":"eau de fleur d'oranger","rayon":"epicerie"},{"id":"lait","qte":"5 cl","nom":"lait","rayon":"cremerie"},{"id":"pate-dattes","qte":"250 g","nom":"pâte de dattes","rayon":"epicerie"},{"id":"cannelle","qte":"1 c. à café","nom":"cannelle","rayon":"epicerie"},{"id":"sucre-glace","qte":"2 c. à soupe","nom":"sucre glace","rayon":"patisserie"}],"etapes":["Mélangez semoule, farine, sucre et beurre fondu ; ajoutez fleur d'oranger et lait, puis laissez reposer la pâte 1 h.","Pétrissez la pâte de dattes avec la cannelle et façonnez des petites boules.","Farcez : aplatissez une boule de pâte, enfermez une boule de dattes, soudez bien.","Marquez chaque maamoul d'un motif (moule ou fourchette) et posez sur une plaque.","Enfournez à 180 °C pendant 12 à 15 min : ils doivent rester pâles, à peine dorés dessous.","Laissez refroidir et saupoudrez de sucre glace."]},
 {"rid":1034,"type":"patisserie","origine":"Israël","tags":["pâtisserie"],"pid":"p-sufganiot","nom":"Sufganiot (beignets de Hanouka)","prep":30,"cuisson":25,"pers":8,"fetes":["hanouka"],"astuce":"On les mange à Hanouka car ils sont frits à l'huile, en souvenir de l'huile du Temple de Jérusalem qui a brûlé huit jours.","ingredients":[{"id":"farine","qte":"500 g","nom":"farine","rayon":"epicerie"},{"id":"levure-boulanger","qte":"10 g","nom":"levure de boulanger fraîche","rayon":"cremerie"},{"id":"lait","qte":"25 cl","nom":"lait tiède","rayon":"cremerie"},{"id":"oeufs","qte":"2","nom":"œufs","rayon":"viande"},{"id":"sucre-blanc","qte":"60 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"beurre","qte":"40 g","nom":"beurre fondu","rayon":"cremerie"},{"id":"confiture-abricot","qte":"200 g","nom":"confiture d'abricots","rayon":"epicerie"},{"id":"sucre-glace","qte":"3 c. à soupe","nom":"sucre glace","rayon":"patisserie"},{"id":"huile","qte":"","nom":"huile de friture","rayon":"epicerie","base":true}],"etapes":["Délayez la levure dans le lait tiède avec 1 c. à soupe de sucre, laissez mousser 10 min.","Pétrissez farine, œufs, sucre, beurre fondu et le levain 8 à 10 min jusqu'à obtenir une pâte souple et élastique.","Couvrez et laissez lever 1 h 30 dans un endroit tiède.","Façonnez des boules de 5 cm, laissez-les encore lever 30 min sur une plaque.","Faites frire à l'huile à 170 °C, 2 à 3 min par face, jusqu'à ce qu'elles soient bien dorées.","Égouttez, fourrez de confiture avec une poche à douille, saupoudrez de sucre glace."]},
 {"rid":1035,"type":"patisserie","origine":"Iran","tags":["pâtisserie"],"pid":"p-baklava","nom":"Baklava aux noix (Nowruz)","prep":25,"cuisson":35,"pers":8,"fetes":["nowruz"],"astuce":"Le sirop doit être froid quand le baklava sort du four : ce contraste garde les feuilles croustillantes.","ingredients":[{"id":"pate-filo","qte":"12 feuilles","nom":"pâte filo","rayon":"surgeles"},{"id":"noix","qte":"200 g","nom":"cerneaux de noix","rayon":"epicerie"},{"id":"pistaches","qte":"100 g","nom":"pistaches non salées","rayon":"epicerie"},{"id":"beurre","qte":"150 g","nom":"beurre fondu","rayon":"cremerie"},{"id":"miel","qte":"120 g","nom":"miel","rayon":"epicerie"},{"id":"sucre-blanc","qte":"80 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"cannelle","qte":"1 c. à café","nom":"cannelle","rayon":"epicerie"},{"id":"eau-rose","qte":"1 c. à soupe","nom":"eau de rose","rayon":"epicerie"}],"etapes":["Hachez grossièrement noix et pistaches avec la cannelle.","Beurrez un plat, superposez 6 feuilles de filo beurrées.","Étalez la moitié des noix, couvrez de 2 feuilles, ajoutez le reste des noix, puis finissez par 4 feuilles beurrées.","Découpez des losanges avec un couteau bien aiguisé avant cuisson.","Enfournez à 180 °C pendant 30 à 35 min jusqu'à ce que le dessus soit doré.","Pendant ce temps, faites chauffer miel, sucre, 10 cl d'eau et eau de rose 5 min.","Versez le sirop froid sur le baklava brûlant et laissez absorber avant de servir."]},
-{"rid":1036,"type":"patisserie","origine":"Israël","tags":["pâtisserie"],"pid":"p-macarons-coco","nom":"Macarons à la noix de coco (Pessa'h)","prep":15,"cuisson":20,"pers":4,"fetes":["pessah"],"astuce":"Sans farine ni levain, comme l'exige la tradition de Pessa'h — et prêts en 35 min.","ingredients":[{"id":"noix-coco-rapee","qte":"200 g","nom":"noix de coco râpée","rayon":"epicerie"},{"id":"sucre-blanc","qte":"120 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"oeufs","qte":"2","nom":"blancs d'œufs","rayon":"viande"},{"id":"citron","qte":"1","nom":"citron (zeste)","rayon":"legumes"},{"id":"sel","qte":"","nom":"sel","rayon":"epicerie","base":true}],"etapes":["Préchauffez le four à 180 °C.","Fouettez les blancs avec une pincée de sel jusqu'à ce qu'ils soient juste mousseux (pas fermes).","Incorporez sucre, noix de coco râpée et zeste de citron.","Façonnez de petites pyramides sur une plaque chemisée.","Enfournez 15 à 20 min : ils doivent être dorés dessous et à peine sur le dessus.","Laissez refroidir : croustillants dehors, moelleux dedans."]}
+{"rid":1036,"type":"patisserie","origine":"Israël","tags":["pâtisserie"],"pid":"p-macarons-coco","nom":"Macarons à la noix de coco (Pessa'h)","prep":15,"cuisson":20,"pers":4,"fetes":["pessah"],"astuce":"Sans farine ni levain, comme l'exige la tradition de Pessa'h — et prêts en 35 min.","ingredients":[{"id":"noix-coco-rapee","qte":"200 g","nom":"noix de coco râpée","rayon":"epicerie"},{"id":"sucre-blanc","qte":"120 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"oeufs","qte":"2","nom":"blancs d'œufs","rayon":"viande"},{"id":"citron","qte":"1","nom":"citron (zeste)","rayon":"legumes"},{"id":"sel","qte":"","nom":"sel","rayon":"epicerie","base":true}],"etapes":["Préchauffez le four à 180 °C.","Fouettez les blancs avec une pincée de sel jusqu'à ce qu'ils soient juste mousseux (pas fermes).","Incorporez sucre, noix de coco râpée et zeste de citron.","Façonnez de petites pyramides sur une plaque chemisée.","Enfournez 15 à 20 min : ils doivent être dorés dessous et à peine sur le dessus.","Laissez refroidir : croustillants dehors, moelleux dedans."]},
+{"rid":1037,"type":"patisserie","origine":"Inde","tags":["pâtisserie"],"pid":"p-gujiya","nom":"Gujiya (Holi)","prep":40,"cuisson":20,"pers":6,"fetes":["holi"],"astuce":"Le gujiya est le beignet emblématique de Holi, la fête des couleurs : soudé fermé, il ne doit pas s'ouvrir à la friture.","ingredients":[{"id":"farine","qte":"250 g","nom":"farine","rayon":"epicerie"},{"id":"beurre","qte":"60 g","nom":"beurre clarifié (ghee)","rayon":"cremerie"},{"id":"eau","qte":"10 cl","nom":"eau tiède","rayon":"epicerie","base":true},{"id":"fromage-blanc","qte":"200 g","nom":"fromage blanc égoutté (ou khoya)","rayon":"cremerie"},{"id":"noix-coco-rapee","qte":"50 g","nom":"noix de coco râpée","rayon":"epicerie"},{"id":"sucre-blanc","qte":"100 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"raisins-secs","qte":"30 g","nom":"raisins secs","rayon":"epicerie"},{"id":"cardamome","qte":"1 c. à café","nom":"cardamome en poudre","rayon":"epicerie"},{"id":"huile","qte":"","nom":"huile de friture","rayon":"epicerie","base":true}],"etapes":["Pâte : sablez farine et ghee, ajoutez l eau tiède petit à petit jusqu à obtenir une pâte souple. Laissez reposer 30 min.","Farce : faites dorer le fromage blanc dans une poêle sèche 5 min, puis mélangez-le avec coco, sucre, raisins et cardamome.","Abaissez la pâte finement et découpez des disques de 10 cm.","Déposez une cuillère de farce sur chaque disque, repliez en demi-lune et soudez les bords en les crantant à la fourchette.","Faites frire à feu doux jusqu à ce que les gujiya soient dorés des deux côtés.","Égouttez et servez tiède ou froid."]},
+{"rid":1038,"type":"patisserie","origine":"Corée","tags":["pâtisserie"],"pid":"p-songpyeon","nom":"Songpyeon (Chuseok)","prep":40,"cuisson":20,"pers":4,"fetes":["chuseok"],"astuce":"À Chuseok, la fête des récoltes coréenne, les familles façonnent les songpyeon ensemble : les plus jolies formes annoncent une belle année.","ingredients":[{"id":"farine-riz-gluant","qte":"300 g","nom":"farine de riz gluant","rayon":"epicerie"},{"id":"sucre-blanc","qte":"40 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"sesame","qte":"50 g","nom":"graines de sésame grillées","rayon":"epicerie"},{"id":"miel","qte":"2 c. à soupe","nom":"miel","rayon":"epicerie"},{"id":"haricots-rouges","qte":"200 g","nom":"pâte de haricots rouges sucrée (pat)","rayon":"epicerie"},{"id":"sel","qte":"1 pincée","nom":"sel","rayon":"epicerie"}],"etapes":["Mélangez la farine de riz gluant avec le sel et de l eau chaude jusqu à obtenir une pâte souple et lisse.","Farce : mixez sésame, sucre et miel en une pâte grossière.","Façonnez des petits dômes de pâte, creusez-les avec le pouce et garnissez de farce au sésame ou de pâte de haricots rouges.","Refermez en pinçant et donnez une forme de coquille en pressant délicatement.","Déposez sur un lit de coton hydrophile ou de gaze, faites cuire à la vapeur 20 min.","Rincez rapidement à l eau froide et badigeonnez d un peu d huile de sésame pour les faire briller."]},
+{"rid":1039,"type":"patisserie","origine":"Chine","tags":["pâtisserie"],"pid":"p-mooncakes","nom":"Petits mooncakes (mi-automne)","prep":45,"cuisson":20,"pers":8,"fetes":["miAutomne"],"astuce":"Offerts à la fête de la mi-automne en famille, les mooncakes se partagent en parts, jamais seul : le plein croissant de lune symbolise la réunion.","ingredients":[{"id":"farine","qte":"200 g","nom":"farine","rayon":"epicerie"},{"id":"miel","qte":"100 g","nom":"sirop de miel épais","rayon":"epicerie"},{"id":"huile","qte":"3 c. à soupe","nom":"huile neutre","rayon":"epicerie"},{"id":"pate-haricots-rouges","qte":"300 g","nom":"pâte de haricots rouges sucrée (ou pâte de lotus)","rayon":"epicerie"},{"id":"oeufs","qte":"2","nom":"jaunes d'œufs","rayon":"viande"},{"id":"lait","qte":"2 c. à soupe","nom":"lait","rayon":"cremerie"}],"etapes":["Pâte : mélangez miel, huile et lait, puis incorporez la farine jusqu à obtenir une pâte souple. Laissez reposer 2 h.","Divisez pâte et farce en 16 boules (la farce doit représenter environ les deux tiers).","Abaissez chaque boule de pâte, enfermez une boule de farce et soudez bien.","Donnez une forme ronde, posez sur une plaque et badigeonnez de jaune d œuf.","Enfournez à 180 °C pendant 18 à 20 min, jusqu à ce que les mooncakes soient dorés.","Laissez refroidir : ils sont meilleurs le lendemain, quand la croûte ramollit."]},
+{"rid":1040,"type":"patisserie","origine":"Irlande","tags":["pâtisserie"],"pid":"p-barmbrack","nom":"Barmbrack (Saint-Patrick)","prep":25,"cuisson":50,"pers":8,"fetes":["saintPatrice"],"astuce":"Le barmbrack de la Saint-Patrick cache des objets porte-bonheur : une pièce (richesse), un anneau (mariage) et un chiffon (à surveiller !).","ingredients":[{"id":"farine","qte":"450 g","nom":"farine","rayon":"epicerie"},{"id":"levure-boulanger","qte":"7 g","nom":"levure de boulanger fraîche","rayon":"cremerie"},{"id":"lait","qte":"25 cl","nom":"lait tiède","rayon":"cremerie"},{"id":"beurre","qte":"60 g","nom":"beurre fondu","rayon":"cremerie"},{"id":"sucre-blanc","qte":"75 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"oeufs","qte":"1","nom":"œuf","rayon":"viande"},{"id":"raisins-secs","qte":"250 g","nom":"raisins secs mélangés","rayon":"epicerie"},{"id":"citron","qte":"1","nom":"zeste de citron","rayon":"legumes"},{"id":"cannelle","qte":"1 c. à café","nom":"cannelle","rayon":"epicerie"}],"etapes":["Faites gonfler les raisins 1 h dans 15 cl d eau chaude avec le zeste, puis égouttez en gardant l eau.","Délayez la levure dans le lait tiède avec une cuillère de sucre.","Pétrissez farine, sucre, beurre, œuf, cannelle, levain et les raisins, en ajoutant un peu d eau de trempage pour obtenir une pâte souple.","Couvrez et laissez lever 1 h 30 dans un endroit tiède.","Versez dans un moule à cake beurré et enfournez à 180 °C pendant 45 à 50 min.","Laissez refroidir avant de trancher : il se déguste beurré, comme en Irlande."]},
+{"rid":1041,"type":"patisserie","origine":"Mexique","tags":["pâtisserie"],"pid":"p-pan-muerto","nom":"Pan de muerto (Día de Muertos)","prep":35,"cuisson":25,"pers":8,"fetes":["diaMuertos"],"astuce":"Ce pain saupoudré de sucre se pose sur les autels du Día de Muertos : les bandes de pâte sur le dessus figurent les os, et la petite boule centrale une âme.","ingredients":[{"id":"farine","qte":"500 g","nom":"farine","rayon":"epicerie"},{"id":"levure-boulanger","qte":"10 g","nom":"levure de boulanger fraîche","rayon":"cremerie"},{"id":"lait","qte":"20 cl","nom":"lait tiède","rayon":"cremerie"},{"id":"oeufs","qte":"2","nom":"œufs","rayon":"viande"},{"id":"beurre","qte":"80 g","nom":"beurre fondu","rayon":"cremerie"},{"id":"sucre-blanc","qte":"100 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"citron","qte":"1","nom":"zeste d'orange ou de citron","rayon":"legumes"},{"id":"fleur-oranger","qte":"2 c. à soupe","nom":"eau de fleur d'oranger","rayon":"epicerie"},{"id":"sucre-glace","qte":"3 c. à soupe","nom":"sucre en grains","rayon":"patisserie"}],"etapes":["Délayez la levure dans le lait tiède avec 1 c. à soupe de sucre, laissez mousser 10 min.","Pétrissez farine, œufs, sucre, beurre fondu, zeste, fleur d'oranger et le levain 10 min jusqu à obtenir une pâte soupe.","Couvrez et laissez lever 1 h 30.","Façonnez une grosse boule, posez-la sur une plaque, et décorez avec des bandes de pâte croisées et une boule centrale.","Laissez encore lever 30 min, badigeonnez de beurre fondu.","Enfournez à 180 °C pendant 20 à 25 min, puis roulez le pain chaud dans le sucre en grains."]},
+{"rid":1042,"type":"patisserie","origine":"Allemagne","tags":["pâtisserie"],"pid":"p-speculoos","nom":"Speculoos (Saint-Nicolas)","prep":20,"cuisson":12,"pers":8,"fetes":["saintNicolas"],"astuce":"Croustillants et parfumés à la cannelle, les speculoos sont offerts le 6 décembre en Allemagne et au Benelux, souvent à l'effigie de Saint-Nicolas.","ingredients":[{"id":"farine","qte":"250 g","nom":"farine","rayon":"epicerie"},{"id":"beurre","qte":"150 g","nom":"beurre pommade","rayon":"cremerie"},{"id":"cassonade","qte":"150 g","nom":"cassonade","rayon":"epicerie"},{"id":"epices-speculoos","qte":"2 c. à café","nom":"épices à speculoos (cannelle, girofle, muscade)","rayon":"epicerie"},{"id":"oeufs","qte":"1","nom":"œuf","rayon":"viande"},{"id":"levure-chimique","qte":"1 c. à café","nom":"levure chimique","rayon":"epicerie"},{"id":"sel","qte":"1 pincée","nom":"sel","rayon":"epicerie"}],"etapes":["Crémez le beurre pommade avec la cassonade.","Ajoutez l œuf, puis la farine, les épices, la levure et le sel ; pétrissez juste assez pour former une boule.","Filmez et laissez reposer la pâte une nuit au réfrigérateur (elle n en sera que meilleure).","Étalez sur 5 mm et découpez des rectangles ou des bonshommes.","Enfournez à 170 °C pendant 10 à 12 min : les bords doivent à peine dorer.","Laissez refroidir complètement sur la plaque : ils croustillent en refroidissant."]},
+{"rid":1043,"type":"patisserie","origine":"Israël","tags":["pâtisserie"],"pid":"p-gateau-miel","nom":"Gâteau au miel (Rosh Hashana)","prep":15,"cuisson":45,"pers":8,"fetes":["roshHashana"],"astuce":"À Rosh Hashana, le Nouvel An juif, on déguste des mets sucrés pour une année douce : le gâteau au miel en est l'incontournable.","ingredients":[{"id":"farine","qte":"250 g","nom":"farine","rayon":"epicerie"},{"id":"miel","qte":"150 g","nom":"miel","rayon":"epicerie"},{"id":"sucre-blanc","qte":"80 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"oeufs","qte":"2","nom":"œufs","rayon":"viande"},{"id":"huile","qte":"10 cl","nom":"huile neutre","rayon":"epicerie"},{"id":"cafe","qte":"10 cl","nom":"café fort refroidi","rayon":"epicerie"},{"id":"cannelle","qte":"1 c. à café","nom":"cannelle","rayon":"epicerie"},{"id":"gingembre-poudre","qte":"1 c. à café","nom":"gingembre en poudre","rayon":"epicerie"},{"id":"levure-chimique","qte":"1 c. à café","nom":"levure chimique","rayon":"epicerie"}],"etapes":["Préchauffez le four à 170 °C.","Fouettez œufs, sucre et miel jusqu à ce que le mélange blanchisse.","Ajoutez l huile et le café, puis la farine tamisée avec les épices et la levure.","Versez dans un moule à cake chemisé.","Enfournez 40 à 45 min : la lame d un couteau doit ressortir propre.","Laissez refroidir et attendez un jour si vous pouvez : le miel parfume la mie avec le temps."]},
+{"rid":1044,"type":"patisserie","origine":"Grèce","tags":["pâtisserie"],"pid":"p-vasilopita","nom":"Vasilopita (Nouvel an grec)","prep":25,"cuisson":45,"pers":8,"fetes":["jourAn"],"astuce":"À minuit le 1er janvier, chaque membre de la famille reçoit une part de vasilopita : celui qui trouve la fève cachée aura de la chance toute l'année.","ingredients":[{"id":"farine","qte":"300 g","nom":"farine","rayon":"epicerie"},{"id":"beurre","qte":"150 g","nom":"beurre pommade","rayon":"cremerie"},{"id":"sucre-blanc","qte":"180 g","nom":"sucre blanc","rayon":"epicerie"},{"id":"oeufs","qte":"3","nom":"œufs","rayon":"viande"},{"id":"lait","qte":"10 cl","nom":"lait","rayon":"cremerie"},{"id":"levure-chimique","qte":"2 c. à café","nom":"levure chimique","rayon":"epicerie"},{"id":"citron","qte":"1","nom":"zeste d'orange","rayon":"legumes"},{"id":"amandes","qte":"30 g","nom":"amandes effilées","rayon":"epicerie"}],"etapes":["Préchauffez le four à 180 °C.","Crémez le beurre avec le sucre jusqu à ce que le mélange soit mousseux, puis ajoutez les œufs un à un.","Incorporez le zeste, le lait, puis la farine tamisée avec la levure.","Versez dans un moule rond chemisé, glissez une fève (ou une pièce lavée) quelque part dans la pâte.","Parsemez d amandes effilées et enfournez 40 à 45 min.","Saupoudrez de sucre glace et servez en parts, de la plus âgée à la plus jeune personne de la table."]}
+
 ];
 
 var RECETTES = PATISSERIES;
@@ -464,6 +474,18 @@ let selFav = new Set();
 let dispo = lireDispo();
 let pers = parseInt(localStorage.getItem("pers-v1"), 10) || 4;
 let lastApercu = null;
+
+/* ---------- recettes personnelles (ajoutées par l'utilisateur) ---------- */
+function lirePerso(){ try { return JSON.parse(localStorage.getItem("perso-v1") || "[]"); } catch(e){ return []; } }
+function sauverPerso(l){ localStorage.setItem("perso-v1", JSON.stringify(l)); }
+function slug(s){
+  return String(s).toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "ingredient";
+}
+/* fusionne les recettes personnelles dans le livre au démarrage */
+(function(){
+  lirePerso().forEach(p => { if (!PATISSERIES.some(x => x.pid === p.pid)) PATISSERIES.push(p); });
+})();
 
 /* ---------- quantités selon le nombre de personnes ---------- */
 function qteScalee(qte, base){
@@ -675,7 +697,10 @@ const FETES_META = {
   "noel":"Noël", "saintSylvestre":"Saint-Sylvestre",
   "nouvelAnChinois":"Nouvel an chinois", "diwali":"Diwali",
   "aidFitr":"Aïd el-Fitr", "aidAdha":"Aïd el-Adha",
-  "hanouka":"Hanouka", "pessah":"Pessa'h", "nowruz":"Nowruz"
+  "hanouka":"Hanouka", "pessah":"Pessa'h", "nowruz":"Nowruz",
+  "holi":"Holi", "chuseok":"Chuseok", "miAutomne":"Fête de la mi-automne",
+  "saintPatrice":"Saint-Patrick", "diaMuertos":"Día de Muertos",
+  "saintNicolas":"Saint-Nicolas", "roshHashana":"Rosh Hashana"
 };
 /* Pays (ou aire culturelle) d'où vient chaque fête — affiché en pastille */
 const FETES_PAYS = {
@@ -689,7 +714,10 @@ const FETES_PAYS = {
   "noel":"Monde chrétien", "saintSylvestre":"Monde",
   "nouvelAnChinois":"Chine", "diwali":"Inde",
   "aidFitr":"Monde musulman", "aidAdha":"Monde musulman",
-  "hanouka":"Israël", "pessah":"Israël", "nowruz":"Iran"
+  "hanouka":"Israël", "pessah":"Israël", "nowruz":"Iran",
+  "holi":"Inde", "chuseok":"Corée", "miAutomne":"Chine",
+  "saintPatrice":"Irlande", "diaMuertos":"Mexique",
+  "saintNicolas":"Allemagne", "roshHashana":"Israël"
 };
 /* Dates des fêtes à calendrier lunaire / hégirien / hébraïque (mois 0-indexé) */
 const FETES_DATES = {
@@ -698,7 +726,11 @@ const FETES_DATES = {
   "aidFitr":         { 2026:[2,20], 2027:[2,10], 2028:[1,27], 2029:[1,15], 2030:[1,5] },
   "aidAdha":         { 2026:[4,27], 2027:[4,17], 2028:[4,6], 2029:[3,25], 2030:[3,14] },
   "hanouka":         { 2026:[11,5], 2027:[11,25], 2028:[11,13], 2029:[11,2], 2030:[11,20] },
-  "pessah":          { 2026:[3,2], 2027:[3,21], 2028:[3,10], 2029:[2,29], 2030:[3,17] }
+  "pessah":          { 2026:[3,2], 2027:[3,21], 2028:[3,10], 2029:[2,29], 2030:[3,17] },
+  "holi":            { 2026:[2,3], 2027:[2,22], 2028:[2,11], 2029:[2,1], 2030:[2,19] },
+  "chuseok":         { 2026:[8,24], 2027:[8,14], 2028:[9,2], 2029:[8,21], 2030:[8,11] },
+  "miAutomne":       { 2026:[8,25], 2027:[8,15], 2028:[9,3], 2029:[8,22], 2030:[8,12] },
+  "roshHashana":     { 2026:[8,11], 2027:[9,1], 2028:[8,20], 2029:[8,9], 2030:[8,28] }
 };
 function thanksgivingUS(year){
   const d = new Date(year, 10, 1);
@@ -710,14 +742,15 @@ function fetesPourAnnee(year){
   const J = (m, d, cle, pats) => ({ cle: cle, nom: FETES_META[cle], date: new Date(year, m, d), pats: pats || [] });
   const P = (off, cle, pats) => { const dt = new Date(p.getFullYear(), p.getMonth(), p.getDate()); dt.setDate(dt.getDate() + off); return { cle: cle, nom: FETES_META[cle], date: dt, pats: pats || [] }; };
   const D = (cle, pats) => { const t = FETES_DATES[cle] && FETES_DATES[cle][year]; return t ? { cle: cle, nom: FETES_META[cle], date: new Date(year, t[0], t[1]), pats: pats || [] } : null; };
-  return [
-    J(0, 1, "jourAn"),
+  const liste = [
+    J(0, 1, "jourAn", ["p-vasilopita"]),
     J(0, 6, "epiphanie", ["p-galette-rois"]),
     J(1, 2, "chandeleur", ["p-crepes"]),
     J(1, 14, "saintValentin", ["p-coeurs-saint-valentin"]),
     P(-47, "mardiGras", ["p-beignets"]),
     P(0, "paques", ["p-nid-paques", "p-oeufs-chocolat"]),
     P(1, "lundiPaques", ["p-nid-paques"]),
+    J(2, 17, "saintPatrice", ["p-barmbrack"]),
     J(2, 21, "nowruz", ["p-baklava"]),
     J(4, 1, "travail"),
     J(4, 5, "cincoDeMayo", ["p-churros"]),
@@ -729,17 +762,29 @@ function fetesPourAnnee(year){
     J(7, 15, "assomption"),
     J(9, 31, "halloween", ["p-pumpkin-pie"]),
     J(10, 1, "toussaint"),
+    J(10, 2, "diaMuertos", ["p-pan-muerto"]),
     J(10, 11, "armistice"),
     { cle: "thanksgivingUS", nom: FETES_META["thanksgivingUS"], date: thanksgivingUS(year), pats: ["p-pumpkin-pie"] },
+    J(11, 6, "saintNicolas", ["p-speculoos"]),
     J(11, 25, "noel", ["p-buche-noel", "p-sables-noel", "p-pain-epices"]),
     J(11, 31, "saintSylvestre", ["p-buche-noel"]),
     D("nouvelAnChinois", ["p-nian-gao"]),
     D("diwali", ["p-gulab-jamun"]),
+    D("holi", ["p-gujiya"]),
+    D("chuseok", ["p-songpyeon"]),
+    D("miAutomne", ["p-mooncakes"]),
     D("aidFitr", ["p-maamoul"]),
     D("aidAdha", ["p-maamoul"]),
     D("hanouka", ["p-sufganiot"]),
-    D("pessah", ["p-macarons-coco"])
-  ].filter(Boolean).sort((a, b) => a.date - b.date);
+    D("pessah", ["p-macarons-coco"]),
+    D("roshHashana", ["p-gateau-miel"])
+  ].filter(Boolean);
+  /* les recettes personnelles rattachées à une fête rejoignent le calendrier des défis */
+  lirePerso().forEach(p => (p.fetes || []).forEach(c => {
+    const f = liste.find(x => x.cle === c);
+    if (f && f.pats.indexOf(p.pid) < 0) f.pats.push(p.pid);
+  }));
+  return liste.sort((a, b) => a.date - b.date);
 }
 function fetesAVenir(n){
   const t = new Date();
@@ -765,6 +810,96 @@ function ouvrirApercuPat(p){
   bindCarte($("modaleContenu"), p, { modale: true, source: "livre" });
 }
 
+/* ---------- formulaire d'ajout / modification d'une recette ---------- */
+function parserLigneIngredient(l){
+  let qte = "", nom = l;
+  const m = l.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*(.*)$/);
+  if (m){
+    nom = m[2].trim();
+    const mu = nom.match(/^(g|kg|cl|ml|l|cs|cc|c\.\s*à\s*soupe|c\.\s*à\s*café|sachets?|gousses?|pincées?|bottes?|feuilles?|tranches?|boîtes?|paquets?|rouleaux?|pots?|morceaux?|bricks?)\b\s+(.+)$/i);
+    if (mu){ qte = (m[1] + " " + mu[1]).replace(/\s+/g, " "); nom = mu[2].trim(); }
+    else qte = m[1];
+    if (!nom) nom = l;
+  }
+  return { id: "u-" + slug(nom), qte: qte, nom: nom, rayon: devinerRayon(nom) };
+}
+function parserIngredients(texte){
+  return texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(parserLigneIngredient);
+}
+function ouvrirFormRecette(p){
+  const edit = !!p;
+  const fetesOpts = '<option value="">Aucune fête</option>' +
+    Object.keys(FETES_META).map(c => '<option value="' + c + '"' + (edit && (p.fetes || []).indexOf(c) >= 0 ? " selected" : "") + ">" + esc(FETES_META[c]) + "</option>").join("");
+  ouvrirModale(
+    (edit ? '<button class="fermer" data-fermer title="Fermer">✕</button>' : "") +
+    "<h2>" + (edit ? "Modifier ma recette" : "Ajouter une recette") + "</h2>" +
+    '<div class="sous-titre">Ta recette rejoint le livre, les défis et la recherche par ingrédients.</div>' +
+    '<div class="form-edit">' +
+      '<label>Nom de la recette *<input type="text" class="champ" id="fNom" value="' + esc(edit ? p.nom : "") + '" placeholder="ex. Tarte de ma grand-mère"></label>' +
+      '<div class="ligne3">' +
+        '<label>Préparation (min)<input type="number" class="champ" id="fPrep" min="0" value="' + (edit ? p.prep : 15) + '"></label>' +
+        '<label>Cuisson (min)<input type="number" class="champ" id="fCuisson" min="0" value="' + (edit ? p.cuisson : 30) + '"></label>' +
+        '<label>Personnes<input type="number" class="champ" id="fPers" min="1" value="' + (edit ? p.pers : 4) + '"></label>' +
+      "</div>" +
+      '<label>Origine (pays, facultatif)<input type="text" class="champ" id="fOrigine" value="' + esc(edit ? p.origine || "" : "") + '" placeholder="ex. France, Grèce…"></label>' +
+      '<label>Fête (facultatif — la recette rejoindra le défi correspondant)<select class="champ" id="fFete">' + fetesOpts + "</select></label>" +
+      '<label>Ingrédients * — un par ligne, quantité en premier (ex. « 250 g farine », « 2 œufs »)<textarea id="fIngredients" rows="6">' + esc(edit ? p.ingredients.map(i => (i.qte ? i.qte + " " : "") + i.nom).join("\n") : "") + '</textarea></label>' +
+      '<label>Préparation * — une étape par ligne<textarea id="fEtapes" rows="5">' + esc(edit ? p.etapes.join("\n") : "") + '</textarea></label>' +
+      '<label>Astuce (facultatif)<textarea id="fAstuce" rows="2">' + esc(edit ? p.astuce || "" : "") + '</textarea></label>' +
+      '<p class="erreur" id="fErreur"></p>' +
+      '<div class="actions">' +
+        '<button class="bouton primaire" id="fEnregistrer">💾 Enregistrer</button>' +
+        '<button class="bouton" data-fermer>Annuler</button>' +
+      "</div>" +
+    "</div>"
+  );
+  $("fEnregistrer").addEventListener("click", () => enregistrerRecette(edit ? p : null));
+  $("modaleContenu").querySelectorAll("[data-fermer]").forEach(b => b.addEventListener("click", fermerModale));
+}
+function enregistrerRecette(p){
+  const nom = $("fNom").value.trim();
+  const ings = parserIngredients($("fIngredients").value);
+  const etapes = $("fEtapes").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!nom || !ings.length || !etapes.length){
+    $("fErreur").textContent = "Merci de renseigner le nom, au moins un ingrédient et au moins une étape.";
+    return;
+  }
+  const fete = $("fFete").value;
+  const r = {
+    rid: p ? p.rid : 2000 + lirePerso().length,
+    type: "patisserie",
+    origine: $("fOrigine").value.trim(),
+    tags: ["pâtisserie"],
+    pid: p ? p.pid : "p-perso-" + Date.now().toString(36),
+    nom: nom,
+    prep: parseInt($("fPrep").value, 10) || 10,
+    cuisson: parseInt($("fCuisson").value, 10) || 0,
+    pers: parseInt($("fPers").value, 10) || 4,
+    fetes: fete ? [fete] : [],
+    astuce: $("fAstuce").value.trim(),
+    ingredients: ings,
+    etapes: etapes,
+    perso: true
+  };
+  const l = lirePerso();
+  if (p){ const i = l.findIndex(x => x.pid === p.pid); if (i >= 0) l[i] = r; else l.push(r); }
+  else l.push(r);
+  sauverPerso(l);
+  const j = PATISSERIES.findIndex(x => x.pid === r.pid);
+  if (j >= 0) PATISSERIES[j] = r; else PATISSERIES.push(r);
+  fermerModale();
+  rendreTout();
+}
+function supprimerPersoRecette(pid){
+  const p = trouverPatisserie(pid);
+  if (!p || !p.perso) return;
+  if (!confirm("Supprimer « " + p.nom + " » ?")) return;
+  sauverPerso(lirePerso().filter(x => x.pid !== pid));
+  const i = PATISSERIES.findIndex(x => x.pid === pid);
+  if (i >= 0) PATISSERIES.splice(i, 1);
+  rendreTout();
+}
+
 function rendreLivre(){
   const ff = $("filtreFete");
   if (!ff.dataset.rempli){
@@ -787,6 +922,7 @@ function rendreLivre(){
         '<h3><a data-apercu-p="' + p.pid + '">' + esc(p.nom) + "</a></h3>" +
       "</div>" +
       '<div class="badges">' +
+        (p.perso ? '<span class="badge">✍️ ma recette</span>' : "") +
         (p.fetes || []).map(c => '<span class="badge tag">🎉 ' + esc(FETES_META[c] || c) + "</span>").join("") +
         '<span class="badge cuisson">Cuisson : ' + p.cuisson + " min</span>" +
         '<span class="badge">Prépa : ' + p.prep + " min</span>" +
@@ -795,6 +931,7 @@ function rendreLivre(){
       '<div class="actions">' +
         '<button class="bouton" data-apercu-p="' + p.pid + '">Voir la recette</button>' +
         '<button class="bouton etoile' + (estFavori(p) ? " actif" : "") + '" data-favr-p="' + p.pid + '">' + (estFavori(p) ? "★" : "☆") + "</button>" +
+        (p.perso ? '<button class="bouton" data-edit-p="' + p.pid + '">✏️ Modifier</button><button class="bouton danger" data-suppr-p="' + p.pid + '">🗑 Supprimer</button>' : "") +
       "</div></div>";
   }).join("")) || '<p class="vide">Aucune pâtisserie pour ce filtre.</p>';
   $("listeLivre").querySelectorAll("[data-faite]").forEach(c => c.addEventListener("change", (ev) => {
@@ -808,6 +945,13 @@ function rendreLivre(){
   $("listeLivre").querySelectorAll("[data-favr-p]").forEach(b => b.addEventListener("click", (ev) => {
     const p = trouverPatisserie(b.dataset.favrP);
     if (p){ toggleFavori(p); ev.target.classList.toggle("actif", estFavori(p)); ev.target.textContent = estFavori(p) ? "★" : "☆"; }
+  }));
+  $("listeLivre").querySelectorAll("[data-edit-p]").forEach(b => b.addEventListener("click", () => {
+    const p = trouverPatisserie(b.dataset.editP);
+    if (p) ouvrirFormRecette(p);
+  }));
+  $("listeLivre").querySelectorAll("[data-suppr-p]").forEach(b => b.addEventListener("click", () => {
+    supprimerPersoRecette(b.dataset.supprP);
   }));
 }
 
@@ -1071,7 +1215,8 @@ function exporterDonnees(){
     courses: {},
     dispo: Array.from(dispo),
     faites: Array.from(lireFaites()),
-    photos: lirePhotos()
+    photos: lirePhotos(),
+    perso: lirePerso()
   };
   for (let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
@@ -1107,6 +1252,13 @@ function importerDonnees(file){
       }
       if (Array.isArray(data.dispo)){ data.dispo.forEach(id => dispo.add(id)); sauverDispo(); }
       if (Array.isArray(data.faites)){ const f = lireFaites(); data.faites.forEach(x => f.add(x)); sauverFaites(f); }
+      if (Array.isArray(data.perso)){
+        const l = lirePerso();
+        const pids = new Set(l.map(x => x.pid));
+        data.perso.forEach(x => { if (x && x.pid && !pids.has(x.pid)) l.push(x); });
+        sauverPerso(l);
+        l.forEach(x => { if (!PATISSERIES.some(y => y.pid === x.pid)) PATISSERIES.push(x); });
+      }
       if (data.photos && typeof data.photos === "object"){ const p = lirePhotos(); Object.keys(data.photos).forEach(k => { p[k] = data.photos[k]; }); try { localStorage.setItem("photos-v1", JSON.stringify(p)); } catch(e){} }
       selFav.clear(); majCompteur(); rendreTout();
       alert("Données importées ✔");
@@ -1227,6 +1379,8 @@ $("fileImport").addEventListener("change", (ev) => {
   ev.target.value = "";
 });
 $("modale").addEventListener("click", (ev) => { if (ev.target === $("modale")) fermerModale(); });
+const btnAjout = $("btnAjoutRecette");
+if (btnAjout) btnAjout.addEventListener("click", () => ouvrirFormRecette(null));
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fermerModale(); });
 
 /* init onglet ToDo */

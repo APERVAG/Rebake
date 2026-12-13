@@ -1,11 +1,11 @@
 # Rebake — Pâtisseries & fêtes 🍰
 
-Un **livre de pâtisseries** complet : 36 recettes (galette des rois, crêpes, beignets, bûche de Noël, tarte tatin, fondant au chocolat, cookies, fraisier, kouign-amann, canelés, pumpkin pie, churros, nian gao, gulab jamun, maamouls, sufganiot, baklava, macarons coco…), avec pour chacune la possibilité de la cocher « faite » et d'ajouter **une photo de ton résultat final**.
+Un **livre de pâtisseries** complet : 44 recettes du monde entier (galette des rois, crêpes, bûche de Noël, tarte tatin, cookies, kouign-amann, canelés, pumpkin pie, churros, nian gao, gulab jamun, maamouls, sufganiot, baklava, macarons coco, gujiya, songpyeon, mooncakes, barmbrack, pan de muerto, speculoos, gâteau au miel, vasilopita…), avec pour chacune la possibilité de la cocher « faite » et d'ajouter **une photo de ton résultat final**.
 
 ## Fonctions
 
-- **Mes Défis** : le calendrier des prochaines **fêtes du monde entier, toutes cultures et religions** (Noël, Diwali, Aïd el-Fitr, Hanouka, Nouvel an chinois, Nowruz, Pessa'h, Thanksgiving, Cinco de Mayo, Épiphanie…), chacune avec une **pastille du pays d'origine**, un compte à rebours (J-x) et sa pâtisserie traditionnelle. Clique sur une fête : la recette du défi s'affiche avec sa **liste de courses** dédiée.
-- **📖 Livre de pâtisseries** : le catalogue filtrable par fête, les « faites » et les photos.
+- **Mes Défis** : le calendrier des prochaines **fêtes du monde entier, toutes cultures et religions** (Noël, Diwali, Holi, Aïd el-Fitr, Hanouka, Nouvel an chinois, Nowruz, Pessa'h, Chuseok, mi-automne, Saint-Patrick, Día de Muertos, Saint-Nicolas, Rosh Hashana, Thanksgiving, Cinco de Mayo, Épiphanie…), chacune avec une **pastille du pays d'origine**, un compte à rebours (J-x) et sa pâtisserie traditionnelle. Clique sur une fête : la recette du défi s'affiche avec sa **liste de courses** dédiée.
+- **📖 Livre de pâtisseries** : le catalogue filtrable par fête, les « faites » et les photos — avec le bouton **➕ Ajouter une recette** pour créer tes propres recettes (modifiables, supprimables, rattachables à une fête pour les retrouver dans les défis).
 - **🔎 Trouver une pâtisserie** : recherche par ingrédients disponibles.
 - **ToDo** : coche les pâtisseries à faire → la **liste de courses des ingrédients** se génère automatiquement (cochable, imprimable, exportable en .txt).
 - **Favoris** + export/import JSON de toutes tes données (faites, photos, courses cochées).

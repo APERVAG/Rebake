@@ -1,4 +1,4 @@
-const CACHE = 'rebake-v5';
+const CACHE = 'rebake-v6';
 const ASSETS = ['./', 'index.html', 'app-standalone.html', 'data-3.js', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

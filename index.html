@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#a05a2c">
+<meta name="theme-color" content="#c2185b">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>Rebake — Pâtisseries & fêtes</title>
 <style>
   :root{
-    --fond:#faf6ef;
+    --fond:#fdf5f8;
     --carte:#ffffff;
-    --texte:#2d2a26;
-    --doux:#6f6a61;
-    --caramel:#a05a2c;
-    --caramel-fond:#f6e8d4;
-    --toffee:#c9822e;
-    --toffee-fond:#faeeda;
-    --bord:#e8e0d2;
+    --texte:#33262c;
+    --doux:#83707a;
+    --rose:#c2185b;
+    --rose-fond:#f9dfee;
+    --framboise:#d6578d;
+    --framboise-fond:#fbe7f1;
+    --bord:#f0dce5;
     --ombre:0 2px 10px rgba(45,42,38,.07);
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -28,7 +28,7 @@
     line-height:1.55;
   }
   header{
-    background:linear-gradient(120deg,var(--caramel),var(--toffee));
+    background:linear-gradient(120deg,var(--rose),var(--framboise));
     color:#fff;
     padding:28px 20px 22px;
     text-align:center;
@@ -50,7 +50,7 @@
     width:38px;height:38px;border-radius:50%;font-size:1.1rem;cursor:pointer;
     box-shadow:var(--ombre);
   }
-  .fleche:hover{border-color:var(--caramel);color:var(--caramel)}
+  .fleche:hover{border-color:var(--rose);color:var(--rose)}
   #bandeJours{display:flex;gap:8px;flex:1;overflow-x:auto;padding:4px 2px}
   .jour{
     flex:0 0 132px;min-width:132px;
@@ -67,11 +67,11 @@
     font-size:.68rem;color:var(--doux);margin-top:2px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .jour.actif{border:2px solid var(--caramel);background:var(--caramel-fond)}
-  .jour.actif .n{color:var(--caramel)}
+  .jour.actif{border:2px solid var(--rose);background:var(--rose-fond)}
+  .jour.actif .n{color:var(--rose)}
   .jour .pastille{
-    display:inline-block;margin-top:4px;font-size:.62rem;background:var(--toffee-fond);
-    color:var(--toffee);border-radius:20px;padding:1px 8px;font-weight:600;
+    display:inline-block;margin-top:4px;font-size:.62rem;background:var(--framboise-fond);
+    color:var(--framboise);border-radius:20px;padding:1px 8px;font-weight:600;
   }
 
   main{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
@@ -81,15 +81,15 @@
     background:var(--carte);border:1px solid var(--bord);border-radius:16px;
     padding:22px 24px;box-shadow:var(--ombre);margin-bottom:20px;
   }
-  .carte h2{font-size:1.35rem;color:var(--caramel);margin-bottom:4px}
+  .carte h2{font-size:1.35rem;color:var(--rose);margin-bottom:4px}
   .sous-titre{color:var(--doux);font-size:.9rem;margin-bottom:14px}
 
   .badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
   .badge{
     font-size:.78rem;font-weight:600;border-radius:20px;padding:4px 12px;
-    background:var(--caramel-fond);color:var(--caramel);border:1px solid #e9d6b8;
+    background:var(--rose-fond);color:var(--rose);border:1px solid #f2c6da;
   }
-  .badge.cuisson{background:var(--toffee-fond);color:var(--toffee);border-color:#f0d9bd}
+  .badge.cuisson{background:var(--framboise-fond);color:var(--framboise);border-color:#f5cfe0}
 
   h3{
     font-size:1rem;color:var(--texte);margin:18px 0 8px;
@@ -102,20 +102,20 @@
   }
   ul.ingredients li::before{
     content:"";position:absolute;left:2px;top:11px;width:8px;height:8px;
-    border-radius:50%;background:var(--toffee);
+    border-radius:50%;background:var(--framboise);
   }
-  ul.ingredients li b{color:var(--caramel)}
+  ul.ingredients li b{color:var(--rose)}
   ol.etapes{padding-left:22px}
   ol.etapes li{margin-bottom:9px;font-size:.95rem;padding-left:4px}
-  ol.etapes li::marker{font-weight:700;color:var(--toffee)}
+  ol.etapes li::marker{font-weight:700;color:var(--framboise)}
 
   .astuce{
-    margin-top:16px;background:var(--caramel-fond);border-left:4px solid var(--caramel);
-    border-radius:0 10px 10px 0;padding:10px 14px;font-size:.88rem;color:var(--caramel);
+    margin-top:16px;background:var(--rose-fond);border-left:4px solid var(--rose);
+    border-radius:0 10px 10px 0;padding:10px 14px;font-size:.88rem;color:var(--rose);
   }
 
   /* Liste de courses */
-  #courses .carte{border-top:5px solid var(--toffee)}
+  #courses .carte{border-top:5px solid var(--framboise)}
   .rayon{margin-bottom:14px}
   .rayon h4{
     font-size:.82rem;text-transform:uppercase;letter-spacing:.6px;color:var(--doux);
@@ -126,18 +126,18 @@
     font-size:.93rem;cursor:pointer;
   }
   .article:hover{background:var(--fond)}
-  .article input{width:16px;height:16px;accent-color:var(--caramel);cursor:pointer;flex:0 0 auto}
+  .article input{width:16px;height:16px;accent-color:var(--rose);cursor:pointer;flex:0 0 auto}
   #rayons .article.coche{color:var(--doux);text-decoration:line-through}
   .jour-semaine{padding:14px 16px}
   .js-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-  .js-head .j{font-weight:700;color:var(--caramel);text-transform:capitalize}
+  .js-head .j{font-weight:700;color:var(--rose);text-transform:capitalize}
   .js-nom{font-size:1.05rem;font-weight:600;margin-top:2px}
   .lbl-recette{display:block;margin-top:10px;font-size:.85rem;font-weight:600;color:var(--doux)}
   .selRecette{width:100%;margin-top:5px;padding:7px 8px;border:1px solid var(--bord);border-radius:8px;background:#fff;font-size:.9rem;color:var(--texte)}
   #listeSemaine .carte{margin-bottom:10px}
   #coursesSemaine .article span i{color:var(--doux);font-size:.85em}
   .progression{
-    font-size:.82rem;font-weight:600;color:var(--caramel);background:var(--caramel-fond);
+    font-size:.82rem;font-weight:600;color:var(--rose);background:var(--rose-fond);
     border-radius:20px;padding:3px 12px;display:inline-block;margin-bottom:12px;
   }
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -145,11 +145,11 @@
     border:1px solid var(--bord);background:var(--carte);border-radius:10px;
     padding:8px 14px;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--texte);
   }
-  .bouton:hover{border-color:var(--caramel);color:var(--caramel)}
-  .bouton.primaire{background:var(--caramel);border-color:var(--caramel);color:#fff}
-  .bouton.primaire:hover{background:#82471f;color:#fff}
+  .bouton:hover{border-color:var(--rose);color:var(--rose)}
+  .bouton.primaire{background:var(--rose);border-color:var(--rose);color:#fff}
+  .bouton.primaire:hover{background:#96124a;color:#fff}
   .lienDemain{
-    display:inline-block;margin-top:12px;font-size:.85rem;color:var(--toffee);
+    display:inline-block;margin-top:12px;font-size:.85rem;color:var(--framboise);
     font-weight:600;text-decoration:none;cursor:pointer;
   }
   .lienDemain:hover{text-decoration:underline}
@@ -173,8 +173,8 @@
     border-radius:20px;padding:7px 16px;font-size:.88rem;font-weight:600;cursor:pointer;
   }
   .onglet:hover{background:rgba(255,255,255,.28)}
-  .onglet.actif{background:#fff;color:var(--caramel)}
-  .compteur{background:var(--toffee);color:#fff;border-radius:12px;padding:0 7px;font-size:.75rem;margin-left:4px}
+  .onglet.actif{background:#fff;color:var(--rose)}
+  .compteur{background:var(--framboise);color:#fff;border-radius:12px;padding:0 7px;font-size:.75rem;margin-left:4px}
   .cache{display:none !important}
 
   /* Champs & formulaires */
@@ -182,7 +182,7 @@
     width:100%;padding:9px 12px;border:1px solid var(--bord);border-radius:10px;
     font-size:.92rem;margin:6px 0 14px;background:#fff;color:var(--texte);
   }
-  .champ:focus{outline:2px solid var(--caramel);border-color:var(--caramel)}
+  .champ:focus{outline:2px solid var(--rose);border-color:var(--rose)}
   .form-edit label{display:block;font-size:.85rem;font-weight:600;color:var(--doux);margin-bottom:12px}
   .form-edit textarea{
     width:100%;padding:9px 12px;border:1px solid var(--bord);border-radius:10px;
@@ -197,26 +197,26 @@
   /* Boutons spéciaux */
   .bouton.danger{border-color:#e5b4b0;color:#b3261e}
   .bouton.danger:hover{border-color:#b3261e;background:#fbeeed}
-  .bouton.etoile.actif{background:var(--toffee-fond);border-color:var(--toffee);color:var(--toffee)}
+  .bouton.etoile.actif{background:var(--framboise-fond);border-color:var(--framboise);color:var(--framboise)}
 
   /* Favoris */
   .fav-item{
     display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--bord);
     border-radius:12px;margin-bottom:8px;background:#fff;
   }
-  .fav-item input{width:17px;height:17px;accent-color:var(--caramel);flex:0 0 auto}
+  .fav-item input{width:17px;height:17px;accent-color:var(--rose);flex:0 0 auto}
   .fav-corps{flex:1;cursor:pointer}
-  .fav-corps:hover b{color:var(--caramel)}
+  .fav-corps:hover b{color:var(--rose)}
   .fav-date{display:block;font-size:.75rem;color:var(--doux)}
   .vide{color:var(--doux);font-size:.92rem;padding:14px 4px}
 
   /* Recherche par ingrédients */
   .groupe-rayon{border:1px solid var(--bord);border-radius:12px;margin-bottom:10px;background:#fff}
   .groupe-rayon summary{
-    cursor:pointer;padding:9px 14px;font-weight:700;font-size:.85rem;color:var(--caramel);
+    cursor:pointer;padding:9px 14px;font-weight:700;font-size:.85rem;color:var(--rose);
     list-style:none;user-select:none;
   }
-  .groupe-rayon summary::before{content:"▸ ";color:var(--toffee)}
+  .groupe-rayon summary::before{content:"▸ ";color:var(--framboise)}
   .groupe-rayon[open] summary::before{content:"▾ "}
   .groupe-rayon .corps{padding:4px 14px 12px;columns:2;column-gap:24px}
   @media (max-width:640px){.groupe-rayon .corps{columns:1}}
@@ -226,12 +226,12 @@
   .plat-demain{font-size:1.08rem;font-weight:700;color:var(--texte);margin:2px 0 8px}
 
   /* Origine / thèmes / personnes */
-  .badge.tag{background:#f3efe4;border-color:#e3d9bd;color:#8a6d1f}
+  .badge.tag{background:#f9eef3;border-color:#eccfdd;color:#a34568}
   .lbl-pers{font-size:.85rem;font-weight:600;color:var(--doux);display:inline-flex;align-items:center;gap:6px}
   .selPers{padding:7px 10px;border:1px solid var(--bord);border-radius:8px;background:#fff;font-size:.88rem;color:var(--texte);cursor:pointer}
   .rand-groupe{
     display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
-    padding:7px 12px;border:1.5px dashed var(--toffee);border-radius:12px;background:var(--toffee-fond);
+    padding:7px 12px;border:1.5px dashed var(--framboise);border-radius:12px;background:var(--framboise-fond);
   }
 
   /* Résultats */
@@ -241,9 +241,9 @@
   }
   .resultat h3{font-size:1.02rem;color:var(--texte);border:none;margin:0 0 6px;padding:0}
   .resultat h3 a{color:inherit;text-decoration:none;cursor:pointer}
-  .resultat h3 a:hover{color:var(--caramel)}
+  .resultat h3 a:hover{color:var(--rose)}
   .manque{font-size:.8rem;font-weight:600;border-radius:14px;padding:2px 10px;display:inline-block;margin:2px 6px 6px 0}
-  .manque.ok{background:var(--caramel-fond);color:var(--caramel)}
+  .manque.ok{background:var(--rose-fond);color:var(--rose)}
   .manque.ko{background:#fbeeed;color:#b3261e}
   .etiquettes{font-size:.78rem;color:var(--doux);margin-bottom:6px}
   .resultat .actions{margin-top:6px}
@@ -277,12 +277,12 @@
   .livre-item.faite{opacity:.72}
   .livre-item.faite h3 a{text-decoration:line-through}
   .photo-recette{max-width:100%;max-height:320px;border-radius:12px;margin-top:10px;border:1px solid var(--bord);display:block}
-  .fete-jour{margin-top:10px;background:#fdf3e0;border:1px solid #f0d9bd;border-radius:10px;padding:8px 12px;font-size:.88rem}
-  .chip-fete{display:inline-block;background:#fff;border:1px solid var(--toffee);color:var(--toffee);border-radius:20px;padding:2px 10px;margin:2px 4px 0 6px;font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none}
-  .chip-fete:hover{background:var(--toffee-fond)}
-  .chip-fete.actif{background:var(--toffee-fond);font-weight:700}
-  .pastille.pays{background:var(--caramel-fond);color:var(--caramel)}
-  .pastille.fete{background:var(--toffee-fond);color:var(--caramel)}
+  .fete-jour{margin-top:10px;background:#fdf0f6;border:1px solid #f2c9dc;border-radius:10px;padding:8px 12px;font-size:.88rem}
+  .chip-fete{display:inline-block;background:#fff;border:1px solid var(--framboise);color:var(--framboise);border-radius:20px;padding:2px 10px;margin:2px 4px 0 6px;font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none}
+  .chip-fete:hover{background:var(--framboise-fond)}
+  .chip-fete.actif{background:var(--framboise-fond);font-weight:700}
+  .pastille.pays{background:var(--rose-fond);color:var(--rose)}
+  .pastille.fete{background:var(--framboise-fond);color:var(--rose)}
 </style>
 </head>
 <body>
@@ -338,8 +338,9 @@
   <section id="vue-livre" class="cache">
     <div class="carte">
       <h2>Mon livre de pâtisseries</h2>
-      <p class="sous-titre">Toutes les recettes de pâtisserie. Coche celles que tu as déjà faites, et ajoute une photo de ton résultat depuis la recette (bouton 📷).</p>
+      <p class="sous-titre">Toutes les recettes de pâtisserie — les tiennes comprises. Coche celles que tu as déjà faites, et ajoute une photo de ton résultat depuis la recette (bouton 📷).</p>
       <div class="actions">
+        <button class="bouton primaire" id="btnAjoutRecette">➕ Ajouter une recette</button>
         <label class="lbl-pers">Fête&nbsp;: <select id="filtreFete" class="selPers"></select></label>
         <span class="progression" id="nbLivre"></span>
       </div>

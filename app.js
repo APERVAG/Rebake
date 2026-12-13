@@ -21,6 +21,18 @@ let dispo = lireDispo();
 let pers = parseInt(localStorage.getItem("pers-v1"), 10) || 4;
 let lastApercu = null;
 
+/* ---------- recettes personnelles (ajoutées par l'utilisateur) ---------- */
+function lirePerso(){ try { return JSON.parse(localStorage.getItem("perso-v1") || "[]"); } catch(e){ return []; } }
+function sauverPerso(l){ localStorage.setItem("perso-v1", JSON.stringify(l)); }
+function slug(s){
+  return String(s).toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "ingredient";
+}
+/* fusionne les recettes personnelles dans le livre au démarrage */
+(function(){
+  lirePerso().forEach(p => { if (!PATISSERIES.some(x => x.pid === p.pid)) PATISSERIES.push(p); });
+})();
+
 /* ---------- quantités selon le nombre de personnes ---------- */
 function qteScalee(qte, base){
   if (!qte) return "";
@@ -231,7 +243,10 @@ const FETES_META = {
   "noel":"Noël", "saintSylvestre":"Saint-Sylvestre",
   "nouvelAnChinois":"Nouvel an chinois", "diwali":"Diwali",
   "aidFitr":"Aïd el-Fitr", "aidAdha":"Aïd el-Adha",
-  "hanouka":"Hanouka", "pessah":"Pessa'h", "nowruz":"Nowruz"
+  "hanouka":"Hanouka", "pessah":"Pessa'h", "nowruz":"Nowruz",
+  "holi":"Holi", "chuseok":"Chuseok", "miAutomne":"Fête de la mi-automne",
+  "saintPatrice":"Saint-Patrick", "diaMuertos":"Día de Muertos",
+  "saintNicolas":"Saint-Nicolas", "roshHashana":"Rosh Hashana"
 };
 /* Pays (ou aire culturelle) d'où vient chaque fête — affiché en pastille */
 const FETES_PAYS = {
@@ -245,7 +260,10 @@ const FETES_PAYS = {
   "noel":"Monde chrétien", "saintSylvestre":"Monde",
   "nouvelAnChinois":"Chine", "diwali":"Inde",
   "aidFitr":"Monde musulman", "aidAdha":"Monde musulman",
-  "hanouka":"Israël", "pessah":"Israël", "nowruz":"Iran"
+  "hanouka":"Israël", "pessah":"Israël", "nowruz":"Iran",
+  "holi":"Inde", "chuseok":"Corée", "miAutomne":"Chine",
+  "saintPatrice":"Irlande", "diaMuertos":"Mexique",
+  "saintNicolas":"Allemagne", "roshHashana":"Israël"
 };
 /* Dates des fêtes à calendrier lunaire / hégirien / hébraïque (mois 0-indexé) */
 const FETES_DATES = {
@@ -254,7 +272,11 @@ const FETES_DATES = {
   "aidFitr":         { 2026:[2,20], 2027:[2,10], 2028:[1,27], 2029:[1,15], 2030:[1,5] },
   "aidAdha":         { 2026:[4,27], 2027:[4,17], 2028:[4,6], 2029:[3,25], 2030:[3,14] },
   "hanouka":         { 2026:[11,5], 2027:[11,25], 2028:[11,13], 2029:[11,2], 2030:[11,20] },
-  "pessah":          { 2026:[3,2], 2027:[3,21], 2028:[3,10], 2029:[2,29], 2030:[3,17] }
+  "pessah":          { 2026:[3,2], 2027:[3,21], 2028:[3,10], 2029:[2,29], 2030:[3,17] },
+  "holi":            { 2026:[2,3], 2027:[2,22], 2028:[2,11], 2029:[2,1], 2030:[2,19] },
+  "chuseok":         { 2026:[8,24], 2027:[8,14], 2028:[9,2], 2029:[8,21], 2030:[8,11] },
+  "miAutomne":       { 2026:[8,25], 2027:[8,15], 2028:[9,3], 2029:[8,22], 2030:[8,12] },
+  "roshHashana":     { 2026:[8,11], 2027:[9,1], 2028:[8,20], 2029:[8,9], 2030:[8,28] }
 };
 function thanksgivingUS(year){
   const d = new Date(year, 10, 1);
@@ -266,14 +288,15 @@ function fetesPourAnnee(year){
   const J = (m, d, cle, pats) => ({ cle: cle, nom: FETES_META[cle], date: new Date(year, m, d), pats: pats || [] });
   const P = (off, cle, pats) => { const dt = new Date(p.getFullYear(), p.getMonth(), p.getDate()); dt.setDate(dt.getDate() + off); return { cle: cle, nom: FETES_META[cle], date: dt, pats: pats || [] }; };
   const D = (cle, pats) => { const t = FETES_DATES[cle] && FETES_DATES[cle][year]; return t ? { cle: cle, nom: FETES_META[cle], date: new Date(year, t[0], t[1]), pats: pats || [] } : null; };
-  return [
-    J(0, 1, "jourAn"),
+  const liste = [
+    J(0, 1, "jourAn", ["p-vasilopita"]),
     J(0, 6, "epiphanie", ["p-galette-rois"]),
     J(1, 2, "chandeleur", ["p-crepes"]),
     J(1, 14, "saintValentin", ["p-coeurs-saint-valentin"]),
     P(-47, "mardiGras", ["p-beignets"]),
     P(0, "paques", ["p-nid-paques", "p-oeufs-chocolat"]),
     P(1, "lundiPaques", ["p-nid-paques"]),
+    J(2, 17, "saintPatrice", ["p-barmbrack"]),
     J(2, 21, "nowruz", ["p-baklava"]),
     J(4, 1, "travail"),
     J(4, 5, "cincoDeMayo", ["p-churros"]),
@@ -285,17 +308,29 @@ function fetesPourAnnee(year){
     J(7, 15, "assomption"),
     J(9, 31, "halloween", ["p-pumpkin-pie"]),
     J(10, 1, "toussaint"),
+    J(10, 2, "diaMuertos", ["p-pan-muerto"]),
     J(10, 11, "armistice"),
     { cle: "thanksgivingUS", nom: FETES_META["thanksgivingUS"], date: thanksgivingUS(year), pats: ["p-pumpkin-pie"] },
+    J(11, 6, "saintNicolas", ["p-speculoos"]),
     J(11, 25, "noel", ["p-buche-noel", "p-sables-noel", "p-pain-epices"]),
     J(11, 31, "saintSylvestre", ["p-buche-noel"]),
     D("nouvelAnChinois", ["p-nian-gao"]),
     D("diwali", ["p-gulab-jamun"]),
+    D("holi", ["p-gujiya"]),
+    D("chuseok", ["p-songpyeon"]),
+    D("miAutomne", ["p-mooncakes"]),
     D("aidFitr", ["p-maamoul"]),
     D("aidAdha", ["p-maamoul"]),
     D("hanouka", ["p-sufganiot"]),
-    D("pessah", ["p-macarons-coco"])
-  ].filter(Boolean).sort((a, b) => a.date - b.date);
+    D("pessah", ["p-macarons-coco"]),
+    D("roshHashana", ["p-gateau-miel"])
+  ].filter(Boolean);
+  /* les recettes personnelles rattachées à une fête rejoignent le calendrier des défis */
+  lirePerso().forEach(p => (p.fetes || []).forEach(c => {
+    const f = liste.find(x => x.cle === c);
+    if (f && f.pats.indexOf(p.pid) < 0) f.pats.push(p.pid);
+  }));
+  return liste.sort((a, b) => a.date - b.date);
 }
 function fetesAVenir(n){
   const t = new Date();
@@ -321,6 +356,96 @@ function ouvrirApercuPat(p){
   bindCarte($("modaleContenu"), p, { modale: true, source: "livre" });
 }
 
+/* ---------- formulaire d'ajout / modification d'une recette ---------- */
+function parserLigneIngredient(l){
+  let qte = "", nom = l;
+  const m = l.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*(.*)$/);
+  if (m){
+    nom = m[2].trim();
+    const mu = nom.match(/^(g|kg|cl|ml|l|cs|cc|c\.\s*à\s*soupe|c\.\s*à\s*café|sachets?|gousses?|pincées?|bottes?|feuilles?|tranches?|boîtes?|paquets?|rouleaux?|pots?|morceaux?|bricks?)\b\s+(.+)$/i);
+    if (mu){ qte = (m[1] + " " + mu[1]).replace(/\s+/g, " "); nom = mu[2].trim(); }
+    else qte = m[1];
+    if (!nom) nom = l;
+  }
+  return { id: "u-" + slug(nom), qte: qte, nom: nom, rayon: devinerRayon(nom) };
+}
+function parserIngredients(texte){
+  return texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(parserLigneIngredient);
+}
+function ouvrirFormRecette(p){
+  const edit = !!p;
+  const fetesOpts = '<option value="">Aucune fête</option>' +
+    Object.keys(FETES_META).map(c => '<option value="' + c + '"' + (edit && (p.fetes || []).indexOf(c) >= 0 ? " selected" : "") + ">" + esc(FETES_META[c]) + "</option>").join("");
+  ouvrirModale(
+    (edit ? '<button class="fermer" data-fermer title="Fermer">✕</button>' : "") +
+    "<h2>" + (edit ? "Modifier ma recette" : "Ajouter une recette") + "</h2>" +
+    '<div class="sous-titre">Ta recette rejoint le livre, les défis et la recherche par ingrédients.</div>' +
+    '<div class="form-edit">' +
+      '<label>Nom de la recette *<input type="text" class="champ" id="fNom" value="' + esc(edit ? p.nom : "") + '" placeholder="ex. Tarte de ma grand-mère"></label>' +
+      '<div class="ligne3">' +
+        '<label>Préparation (min)<input type="number" class="champ" id="fPrep" min="0" value="' + (edit ? p.prep : 15) + '"></label>' +
+        '<label>Cuisson (min)<input type="number" class="champ" id="fCuisson" min="0" value="' + (edit ? p.cuisson : 30) + '"></label>' +
+        '<label>Personnes<input type="number" class="champ" id="fPers" min="1" value="' + (edit ? p.pers : 4) + '"></label>' +
+      "</div>" +
+      '<label>Origine (pays, facultatif)<input type="text" class="champ" id="fOrigine" value="' + esc(edit ? p.origine || "" : "") + '" placeholder="ex. France, Grèce…"></label>' +
+      '<label>Fête (facultatif — la recette rejoindra le défi correspondant)<select class="champ" id="fFete">' + fetesOpts + "</select></label>" +
+      '<label>Ingrédients * — un par ligne, quantité en premier (ex. « 250 g farine », « 2 œufs »)<textarea id="fIngredients" rows="6">' + esc(edit ? p.ingredients.map(i => (i.qte ? i.qte + " " : "") + i.nom).join("\n") : "") + '</textarea></label>' +
+      '<label>Préparation * — une étape par ligne<textarea id="fEtapes" rows="5">' + esc(edit ? p.etapes.join("\n") : "") + '</textarea></label>' +
+      '<label>Astuce (facultatif)<textarea id="fAstuce" rows="2">' + esc(edit ? p.astuce || "" : "") + '</textarea></label>' +
+      '<p class="erreur" id="fErreur"></p>' +
+      '<div class="actions">' +
+        '<button class="bouton primaire" id="fEnregistrer">💾 Enregistrer</button>' +
+        '<button class="bouton" data-fermer>Annuler</button>' +
+      "</div>" +
+    "</div>"
+  );
+  $("fEnregistrer").addEventListener("click", () => enregistrerRecette(edit ? p : null));
+  $("modaleContenu").querySelectorAll("[data-fermer]").forEach(b => b.addEventListener("click", fermerModale));
+}
+function enregistrerRecette(p){
+  const nom = $("fNom").value.trim();
+  const ings = parserIngredients($("fIngredients").value);
+  const etapes = $("fEtapes").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!nom || !ings.length || !etapes.length){
+    $("fErreur").textContent = "Merci de renseigner le nom, au moins un ingrédient et au moins une étape.";
+    return;
+  }
+  const fete = $("fFete").value;
+  const r = {
+    rid: p ? p.rid : 2000 + lirePerso().length,
+    type: "patisserie",
+    origine: $("fOrigine").value.trim(),
+    tags: ["pâtisserie"],
+    pid: p ? p.pid : "p-perso-" + Date.now().toString(36),
+    nom: nom,
+    prep: parseInt($("fPrep").value, 10) || 10,
+    cuisson: parseInt($("fCuisson").value, 10) || 0,
+    pers: parseInt($("fPers").value, 10) || 4,
+    fetes: fete ? [fete] : [],
+    astuce: $("fAstuce").value.trim(),
+    ingredients: ings,
+    etapes: etapes,
+    perso: true
+  };
+  const l = lirePerso();
+  if (p){ const i = l.findIndex(x => x.pid === p.pid); if (i >= 0) l[i] = r; else l.push(r); }
+  else l.push(r);
+  sauverPerso(l);
+  const j = PATISSERIES.findIndex(x => x.pid === r.pid);
+  if (j >= 0) PATISSERIES[j] = r; else PATISSERIES.push(r);
+  fermerModale();
+  rendreTout();
+}
+function supprimerPersoRecette(pid){
+  const p = trouverPatisserie(pid);
+  if (!p || !p.perso) return;
+  if (!confirm("Supprimer « " + p.nom + " » ?")) return;
+  sauverPerso(lirePerso().filter(x => x.pid !== pid));
+  const i = PATISSERIES.findIndex(x => x.pid === pid);
+  if (i >= 0) PATISSERIES.splice(i, 1);
+  rendreTout();
+}
+
 function rendreLivre(){
   const ff = $("filtreFete");
   if (!ff.dataset.rempli){
@@ -343,6 +468,7 @@ function rendreLivre(){
         '<h3><a data-apercu-p="' + p.pid + '">' + esc(p.nom) + "</a></h3>" +
       "</div>" +
       '<div class="badges">' +
+        (p.perso ? '<span class="badge">✍️ ma recette</span>' : "") +
         (p.fetes || []).map(c => '<span class="badge tag">🎉 ' + esc(FETES_META[c] || c) + "</span>").join("") +
         '<span class="badge cuisson">Cuisson : ' + p.cuisson + " min</span>" +
         '<span class="badge">Prépa : ' + p.prep + " min</span>" +
@@ -351,6 +477,7 @@ function rendreLivre(){
       '<div class="actions">' +
         '<button class="bouton" data-apercu-p="' + p.pid + '">Voir la recette</button>' +
         '<button class="bouton etoile' + (estFavori(p) ? " actif" : "") + '" data-favr-p="' + p.pid + '">' + (estFavori(p) ? "★" : "☆") + "</button>" +
+        (p.perso ? '<button class="bouton" data-edit-p="' + p.pid + '">✏️ Modifier</button><button class="bouton danger" data-suppr-p="' + p.pid + '">🗑 Supprimer</button>' : "") +
       "</div></div>";
   }).join("")) || '<p class="vide">Aucune pâtisserie pour ce filtre.</p>';
   $("listeLivre").querySelectorAll("[data-faite]").forEach(c => c.addEventListener("change", (ev) => {
@@ -364,6 +491,13 @@ function rendreLivre(){
   $("listeLivre").querySelectorAll("[data-favr-p]").forEach(b => b.addEventListener("click", (ev) => {
     const p = trouverPatisserie(b.dataset.favrP);
     if (p){ toggleFavori(p); ev.target.classList.toggle("actif", estFavori(p)); ev.target.textContent = estFavori(p) ? "★" : "☆"; }
+  }));
+  $("listeLivre").querySelectorAll("[data-edit-p]").forEach(b => b.addEventListener("click", () => {
+    const p = trouverPatisserie(b.dataset.editP);
+    if (p) ouvrirFormRecette(p);
+  }));
+  $("listeLivre").querySelectorAll("[data-suppr-p]").forEach(b => b.addEventListener("click", () => {
+    supprimerPersoRecette(b.dataset.supprP);
   }));
 }
 
@@ -627,7 +761,8 @@ function exporterDonnees(){
     courses: {},
     dispo: Array.from(dispo),
     faites: Array.from(lireFaites()),
-    photos: lirePhotos()
+    photos: lirePhotos(),
+    perso: lirePerso()
   };
   for (let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
@@ -663,6 +798,13 @@ function importerDonnees(file){
       }
       if (Array.isArray(data.dispo)){ data.dispo.forEach(id => dispo.add(id)); sauverDispo(); }
       if (Array.isArray(data.faites)){ const f = lireFaites(); data.faites.forEach(x => f.add(x)); sauverFaites(f); }
+      if (Array.isArray(data.perso)){
+        const l = lirePerso();
+        const pids = new Set(l.map(x => x.pid));
+        data.perso.forEach(x => { if (x && x.pid && !pids.has(x.pid)) l.push(x); });
+        sauverPerso(l);
+        l.forEach(x => { if (!PATISSERIES.some(y => y.pid === x.pid)) PATISSERIES.push(x); });
+      }
       if (data.photos && typeof data.photos === "object"){ const p = lirePhotos(); Object.keys(data.photos).forEach(k => { p[k] = data.photos[k]; }); try { localStorage.setItem("photos-v1", JSON.stringify(p)); } catch(e){} }
       selFav.clear(); majCompteur(); rendreTout();
       alert("Données importées ✔");
@@ -783,6 +925,8 @@ $("fileImport").addEventListener("change", (ev) => {
   ev.target.value = "";
 });
 $("modale").addEventListener("click", (ev) => { if (ev.target === $("modale")) fermerModale(); });
+const btnAjout = $("btnAjoutRecette");
+if (btnAjout) btnAjout.addEventListener("click", () => ouvrirFormRecette(null));
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fermerModale(); });
 
 /* init onglet ToDo */
