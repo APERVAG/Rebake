@@ -262,7 +262,7 @@
 
   @media print{
     body{background:#fff}
-    header,.semaine,#vue-favoris,#vue-recherchePat,#vue-livre,#vue-todo,#modale,footer,.actions,.lienDemain{display:none !important}
+    header,.semaine,#vue-favoris,#vue-selections,#vue-recherchePat,#vue-livre,#vue-todo,#modale,footer,.actions,.lienDemain{display:none !important}
     #vue-jour .cache{display:none !important}
     .conteneur{padding:0}
     #courses .carte{box-shadow:none;border:none}
@@ -294,6 +294,7 @@
   <nav class="onglets">
     <button class="onglet actif" data-vue="jour">Mes Défis</button>
     <button class="onglet" data-vue="favoris">Favoris <span id="nbFav" class="compteur"></span></button>
+    <button class="onglet" data-vue="selections">⭐ Mes sélections</button>
     <button class="onglet" data-vue="livre">📖 Livre de pâtisseries</button>
     <button class="onglet" data-vue="recherchePat">🔎 Trouver une pâtisserie</button>
     <button class="onglet" data-vue="todo">ToDo</button>
@@ -333,6 +334,18 @@
         <label class="bouton" for="fileImport" style="cursor:pointer">⬆ Importer un fichier JSON<input type="file" id="fileImport" accept="application/json,.json" hidden></label>
       </div>
     </div>
+  </section>
+
+  <section id="vue-selections" class="cache">
+    <div class="carte">
+      <h2>⭐ Mes sélections</h2>
+      <p class="sous-titre">Regroupe tes pâtisseries par occasion ou par envie : « Noël en famille », « À tester ce printemps »… Tu peux aussi ajouter une recette à une sélection depuis le livre (bouton 🗂), puis générer la liste de courses de toute la sélection.</p>
+      <div class="actions">
+        <input type="text" id="nomSelection" class="champ" placeholder="Nom de la nouvelle sélection" style="max-width:280px;margin:0">
+        <button class="bouton primaire" id="btnCreerSelection">➕ Créer la sélection</button>
+      </div>
+    </div>
+    <div id="listeSelections"></div>
   </section>
 
   <section id="vue-livre" class="cache">

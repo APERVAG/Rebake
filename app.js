@@ -246,7 +246,10 @@ const FETES_META = {
   "hanouka":"Hanouka", "pessah":"Pessa'h", "nowruz":"Nowruz",
   "holi":"Holi", "chuseok":"Chuseok", "miAutomne":"Fête de la mi-automne",
   "saintPatrice":"Saint-Patrick", "diaMuertos":"Día de Muertos",
-  "saintNicolas":"Saint-Nicolas", "roshHashana":"Rosh Hashana"
+  "saintNicolas":"Saint-Nicolas", "roshHashana":"Rosh Hashana",
+  "paquesOrthodoxes":"Pâques orthodoxes", "maslenitsa":"Maslenitsa",
+  "nauryz":"Nauryz", "enkutatash":"Enkutatash (Nouvel an éthiopien)",
+  "festaJunina":"Festa Junina (São João)", "anzacDay":"Anzac Day", "australiaDay":"Australia Day"
 };
 /* Pays (ou aire culturelle) d'où vient chaque fête — affiché en pastille */
 const FETES_PAYS = {
@@ -263,7 +266,10 @@ const FETES_PAYS = {
   "hanouka":"Israël", "pessah":"Israël", "nowruz":"Iran",
   "holi":"Inde", "chuseok":"Corée", "miAutomne":"Chine",
   "saintPatrice":"Irlande", "diaMuertos":"Mexique",
-  "saintNicolas":"Allemagne", "roshHashana":"Israël"
+  "saintNicolas":"Allemagne", "roshHashana":"Israël",
+  "paquesOrthodoxes":"Russie", "maslenitsa":"Russie", "nauryz":"Kazakhstan",
+  "enkutatash":"Éthiopie", "festaJunina":"Brésil",
+  "anzacDay":"Australie", "australiaDay":"Australie"
 };
 /* Dates des fêtes à calendrier lunaire / hégirien / hébraïque (mois 0-indexé) */
 const FETES_DATES = {
@@ -276,7 +282,9 @@ const FETES_DATES = {
   "holi":            { 2026:[2,3], 2027:[2,22], 2028:[2,11], 2029:[2,1], 2030:[2,19] },
   "chuseok":         { 2026:[8,24], 2027:[8,14], 2028:[9,2], 2029:[8,21], 2030:[8,11] },
   "miAutomne":       { 2026:[8,25], 2027:[8,15], 2028:[9,3], 2029:[8,22], 2030:[8,12] },
-  "roshHashana":     { 2026:[8,11], 2027:[9,1], 2028:[8,20], 2029:[8,9], 2030:[8,28] }
+  "roshHashana":     { 2026:[8,11], 2027:[9,1], 2028:[8,20], 2029:[8,9], 2030:[8,28] },
+  "paquesOrthodoxes":{ 2026:[3,12], 2027:[4,2], 2028:[3,16], 2029:[3,8], 2030:[3,28] },
+  "maslenitsa":      { 2026:[1,16], 2027:[2,8], 2028:[1,21], 2029:[1,12], 2030:[2,4] }
 };
 function thanksgivingUS(year){
   const d = new Date(year, 10, 1);
@@ -290,6 +298,7 @@ function fetesPourAnnee(year){
   const D = (cle, pats) => { const t = FETES_DATES[cle] && FETES_DATES[cle][year]; return t ? { cle: cle, nom: FETES_META[cle], date: new Date(year, t[0], t[1]), pats: pats || [] } : null; };
   const liste = [
     J(0, 1, "jourAn", ["p-vasilopita"]),
+    J(0, 26, "australiaDay", ["p-lamingtons"]),
     J(0, 6, "epiphanie", ["p-galette-rois"]),
     J(1, 2, "chandeleur", ["p-crepes"]),
     J(1, 14, "saintValentin", ["p-coeurs-saint-valentin"]),
@@ -298,14 +307,18 @@ function fetesPourAnnee(year){
     P(1, "lundiPaques", ["p-nid-paques"]),
     J(2, 17, "saintPatrice", ["p-barmbrack"]),
     J(2, 21, "nowruz", ["p-baklava"]),
+    J(2, 22, "nauryz", ["p-chak-chak"]),
+    J(3, 25, "anzacDay", ["p-anzac"]),
     J(4, 1, "travail"),
     J(4, 5, "cincoDeMayo", ["p-churros"]),
     J(4, 8, "victoire"),
     P(39, "ascension"),
     P(49, "pentecote"),
     P(50, "lundiPentecote"),
+    J(5, 24, "festaJunina", ["p-bolo-milho"]),
     J(6, 14, "nationale"),
     J(7, 15, "assomption"),
+    J(8, 11, "enkutatash", ["p-himbasha"]),
     J(9, 31, "halloween", ["p-pumpkin-pie"]),
     J(10, 1, "toussaint"),
     J(10, 2, "diaMuertos", ["p-pan-muerto"]),
@@ -323,7 +336,9 @@ function fetesPourAnnee(year){
     D("aidAdha", ["p-maamoul"]),
     D("hanouka", ["p-sufganiot"]),
     D("pessah", ["p-macarons-coco"]),
-    D("roshHashana", ["p-gateau-miel"])
+    D("roshHashana", ["p-gateau-miel"]),
+    D("paquesOrthodoxes", ["p-kulich"]),
+    D("maslenitsa", ["p-blinis"])
   ].filter(Boolean);
   /* les recettes personnelles rattachées à une fête rejoignent le calendrier des défis */
   lirePerso().forEach(p => (p.fetes || []).forEach(c => {
@@ -477,6 +492,7 @@ function rendreLivre(){
       '<div class="actions">' +
         '<button class="bouton" data-apercu-p="' + p.pid + '">Voir la recette</button>' +
         '<button class="bouton etoile' + (estFavori(p) ? " actif" : "") + '" data-favr-p="' + p.pid + '">' + (estFavori(p) ? "★" : "☆") + "</button>" +
+        '<button class="bouton" data-selp-p="' + p.pid + '" title="Ajouter à une sélection">🗂</button>' +
         (p.perso ? '<button class="bouton" data-edit-p="' + p.pid + '">✏️ Modifier</button><button class="bouton danger" data-suppr-p="' + p.pid + '">🗑 Supprimer</button>' : "") +
       "</div></div>";
   }).join("")) || '<p class="vide">Aucune pâtisserie pour ce filtre.</p>';
@@ -498,6 +514,9 @@ function rendreLivre(){
   }));
   $("listeLivre").querySelectorAll("[data-suppr-p]").forEach(b => b.addEventListener("click", () => {
     supprimerPersoRecette(b.dataset.supprP);
+  }));
+  $("listeLivre").querySelectorAll("[data-selp-p]").forEach(b => b.addEventListener("click", () => {
+    ouvrirChoixSelection(b.dataset.selpP);
   }));
 }
 
@@ -762,7 +781,8 @@ function exporterDonnees(){
     dispo: Array.from(dispo),
     faites: Array.from(lireFaites()),
     photos: lirePhotos(),
-    perso: lirePerso()
+    perso: lirePerso(),
+    selections: lireSelections()
   };
   for (let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
@@ -804,6 +824,12 @@ function importerDonnees(file){
         data.perso.forEach(x => { if (x && x.pid && !pids.has(x.pid)) l.push(x); });
         sauverPerso(l);
         l.forEach(x => { if (!PATISSERIES.some(y => y.pid === x.pid)) PATISSERIES.push(x); });
+      }
+      if (Array.isArray(data.selections)){
+        const l = lireSelections();
+        const ids = new Set(l.map(x => x.id));
+        data.selections.forEach(x => { if (x && x.id && !ids.has(x.id)) l.push(x); });
+        sauverSelections(l);
       }
       if (data.photos && typeof data.photos === "object"){ const p = lirePhotos(); Object.keys(data.photos).forEach(k => { p[k] = data.photos[k]; }); try { localStorage.setItem("photos-v1", JSON.stringify(p)); } catch(e){} }
       selFav.clear(); majCompteur(); rendreTout();
@@ -906,6 +932,139 @@ function exporterTodo(){
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+/* ---------- vue "Mes sélections" : regroupements personnalisés ---------- */
+function lireSelections(){ try { return JSON.parse(localStorage.getItem("selections-v1") || "[]"); } catch(e){ return []; } }
+function sauverSelections(l){ localStorage.setItem("selections-v1", JSON.stringify(l)); }
+function trouverSelection(id){ return lireSelections().find(s => s.id === id) || null; }
+function creerSelection(nom, pid){
+  const l = lireSelections();
+  const s = { id: "s-" + Date.now().toString(36), nom: nom, pids: pid ? [pid] : [], creeLe: Date.now() };
+  l.push(s);
+  sauverSelections(l);
+  return s;
+}
+function toggleDansSelection(sid, pid){
+  const l = lireSelections();
+  const s = l.find(x => x.id === sid);
+  if (!s) return;
+  const i = s.pids.indexOf(pid);
+  if (i >= 0) s.pids.splice(i, 1); else s.pids.push(pid);
+  sauverSelections(l);
+}
+function renommerSelection(sid){
+  const s = trouverSelection(sid);
+  if (!s) return;
+  const nom = prompt("Nouveau nom de la sélection :", s.nom);
+  if (!nom || !nom.trim()) return;
+  const l = lireSelections();
+  l.find(x => x.id === sid).nom = nom.trim();
+  sauverSelections(l);
+  rendreTout();
+}
+function supprimerSelection(sid){
+  const s = trouverSelection(sid);
+  if (!s) return;
+  if (!confirm("Supprimer la sélection « " + s.nom + " » ? Les recettes ne sont pas supprimées du livre.")) return;
+  sauverSelections(lireSelections().filter(x => x.id !== sid));
+  rendreTout();
+}
+function selectionVersToDo(sid){
+  const s = trouverSelection(sid);
+  if (!s || !s.pids.length) return;
+  const actuelle = lireTodoRecettes();
+  if (actuelle.size && !confirm("Remplacer les pâtisseries cochées dans le ToDo par celles de la sélection « " + s.nom + " » ?")) return;
+  sauverTodoRecettes(new Set(s.pids));
+  vue = "todo";
+  rendreTout();
+  window.scrollTo({ top: 0 });
+}
+function rendreSelections(){
+  const el = $("listeSelections");
+  const sels = lireSelections();
+  if (!sels.length){
+    el.innerHTML = '<div class="carte"><p class="vide">Aucune sélection pour le moment — crée ta première ci-dessus, ou depuis n\'importe quelle recette du livre (bouton 🗂).</p></div>';
+    return;
+  }
+  el.innerHTML = sels.map(s => {
+    const items = s.pids.map(pid => {
+      const p = trouverPatisserie(pid);
+      if (!p) return "";
+      return '<div class="fav-item">' +
+        '<div class="fav-corps" data-apercu-p="' + pid + '"><b>' + esc(p.nom) + "</b>" +
+        '<span class="fav-date">' + esc(p.origine || "pâtisserie") + " · prépa " + p.prep + " min</span></div>" +
+        '<button class="bouton" data-retirer="' + esc(s.id) + "|" + esc(pid) + '" title="Retirer de la sélection">✕</button>' +
+        "</div>";
+    }).join("");
+    const absentes = PATISSERIES.filter(p => s.pids.indexOf(p.pid) < 0);
+    return '<div class="carte">' +
+      '<div class="js-head">' +
+        "<h2>⭐ " + esc(s.nom) + ' <span class="progression">' + s.pids.length + " pâtisserie" + (s.pids.length > 1 ? "s" : "") + "</span></h2>" +
+        '<div class="actions" style="margin-top:0">' +
+          '<button class="bouton" data-ren-sel="' + esc(s.id) + '">✏️ Renommer</button>' +
+          '<button class="bouton primaire" data-courses-sel="' + esc(s.id) + '">🛒 Liste de courses</button>' +
+          '<button class="bouton danger" data-suppr-sel="' + esc(s.id) + '">🗑 Supprimer</button>' +
+        "</div>" +
+      "</div>" +
+      (items || '<p class="vide">Sélection vide — ajoute des pâtisseries ci-dessous ou depuis le livre (bouton 🗂).</p>') +
+      (absentes.length
+        ? '<div class="actions">' +
+          '<label class="lbl-pers">Ajouter&nbsp;: <select class="selPers selAjout" data-sel="' + esc(s.id) + '">' +
+            absentes.map(p => '<option value="' + esc(p.pid) + '">' + esc(p.nom) + "</option>").join("") +
+          "</select></label>" +
+          '<button class="bouton" data-ajout-sel="' + esc(s.id) + '">➕ Ajouter</button>' +
+        "</div>"
+        : "") +
+      "</div>";
+  }).join("");
+  el.querySelectorAll("[data-apercu-p]").forEach(b => b.addEventListener("click", () => {
+    const p = trouverPatisserie(b.dataset.apercuP);
+    if (p) ouvrirApercuPat(p);
+  }));
+  el.querySelectorAll("[data-retirer]").forEach(b => b.addEventListener("click", () => {
+    const parts = b.dataset.retirer.split("|");
+    toggleDansSelection(parts[0], parts[1]);
+    rendreTout();
+  }));
+  el.querySelectorAll("[data-ren-sel]").forEach(b => b.addEventListener("click", () => renommerSelection(b.dataset.renSel)));
+  el.querySelectorAll("[data-suppr-sel]").forEach(b => b.addEventListener("click", () => supprimerSelection(b.dataset.supprSel)));
+  el.querySelectorAll("[data-courses-sel]").forEach(b => b.addEventListener("click", () => selectionVersToDo(b.dataset.coursesSel)));
+  el.querySelectorAll("[data-ajout-sel]").forEach(b => b.addEventListener("click", () => {
+    const sel = b.parentElement.querySelector(".selAjout");
+    if (sel && sel.value) { toggleDansSelection(b.dataset.ajoutSel, sel.value); rendreTout(); }
+  }));
+}
+/* modale « ajouter à une sélection » depuis le livre */
+function ouvrirChoixSelection(pid){
+  const p = trouverPatisserie(pid);
+  if (!p) return;
+  const sels = lireSelections();
+  ouvrirModale(
+    '<button class="fermer" data-fermer title="Fermer">✕</button>' +
+    "<h2>Ajouter à une sélection</h2>" +
+    '<div class="sous-titre">' + esc(p.nom) + " — coche ou décoche tes sélections :</div>" +
+    '<div class="actions" style="margin-top:4px">' +
+    (sels.length
+      ? sels.map(s => '<button class="bouton' + (s.pids.indexOf(pid) >= 0 ? " primaire" : "") + '" data-toggle-sel="' + esc(s.id) + '">' + (s.pids.indexOf(pid) >= 0 ? "✓ " : "") + esc(s.nom) + " (" + s.pids.length + ")</button>").join(" ")
+      : '<p class="vide">Aucune sélection pour le moment — crée la première ci-dessous.</p>') +
+    "</div>" +
+    '<div class="actions" style="margin-top:12px">' +
+      '<input type="text" id="nomNouvelleSel" class="champ" placeholder="Nom de la nouvelle sélection" style="max-width:260px;margin:0">' +
+      '<button class="bouton primaire" id="btnNouvelleSel">➕ Créer et ajouter</button>' +
+    "</div>"
+  );
+  $("modaleContenu").querySelectorAll("[data-fermer]").forEach(b => b.addEventListener("click", fermerModale));
+  $("modaleContenu").querySelectorAll("[data-toggle-sel]").forEach(b => b.addEventListener("click", () => {
+    toggleDansSelection(b.dataset.toggleSel, pid);
+    ouvrirChoixSelection(pid);
+  }));
+  $("btnNouvelleSel").addEventListener("click", () => {
+    const nom = $("nomNouvelleSel").value.trim();
+    if (!nom) return;
+    creerSelection(nom, pid);
+    ouvrirChoixSelection(pid);
+  });
+}
+
 /* ---------- navigation ---------- */
 document.querySelectorAll(".onglet").forEach(b => b.addEventListener("click", () => { vue = b.dataset.vue; rendreTout(); }));
 $("avant").addEventListener("click", () => { $("bandeJours").scrollBy({ left: -170, behavior: "smooth" }); });
@@ -927,6 +1086,14 @@ $("fileImport").addEventListener("change", (ev) => {
 $("modale").addEventListener("click", (ev) => { if (ev.target === $("modale")) fermerModale(); });
 const btnAjout = $("btnAjoutRecette");
 if (btnAjout) btnAjout.addEventListener("click", () => ouvrirFormRecette(null));
+const btnCreerSel = $("btnCreerSelection");
+if (btnCreerSel) btnCreerSel.addEventListener("click", () => {
+  const nom = $("nomSelection").value.trim();
+  if (!nom){ alert("Donne un nom à ta sélection."); return; }
+  creerSelection(nom);
+  $("nomSelection").value = "";
+  rendreTout();
+});
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fermerModale(); });
 
 /* init onglet ToDo */
@@ -956,11 +1123,13 @@ function rendreTout(){
   document.querySelectorAll(".onglet").forEach(b => b.classList.toggle("actif", b.dataset.vue === vue));
   $("vue-jour").classList.toggle("cache", vue !== "jour");
   $("vue-favoris").classList.toggle("cache", vue !== "favoris");
+  $("vue-selections").classList.toggle("cache", vue !== "selections");
   $("vue-todo").classList.toggle("cache", vue !== "todo");
   $("vue-livre").classList.toggle("cache", vue !== "livre");
   $("vue-recherchePat").classList.toggle("cache", vue !== "recherchePat");
   if (vue === "jour"){ rendreBande(); rendreRecetteJour(); rendreCourses(); }
   if (vue === "favoris") rendreFavoris();
+  if (vue === "selections") rendreSelections();
   if (vue === "livre") rendreLivre();
   if (vue === "recherchePat"){ rendreDispo(PATISSERIES, "P"); rendreResultats(PATISSERIES, "P"); }
   if (vue === "todo") rendreToDo();
