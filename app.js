@@ -869,7 +869,8 @@ function exporterDonnees(){
     photos: lirePhotos(),
     perso: lirePerso(),
     selections: lireSelections(),
-    supprimees: lireSupprimees()
+    supprimees: lireSupprimees(),
+    planning: lirePlanning()
   };
   for (let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
@@ -924,6 +925,11 @@ function importerDonnees(file){
         data.supprimees.forEach(x => { if (x && x.pid && !pids.has(x.pid)) l.push(x); });
         sauverSupprimees(l);
         l.forEach(r => { const i = PATISSERIES.findIndex(p => p.pid === r.pid); if (i >= 0) PATISSERIES.splice(i, 1); });
+      }
+      if (data.planning && typeof data.planning === "object"){
+        const pl = lirePlanning();
+        Object.keys(data.planning).forEach(k => { pl[k] = data.planning[k]; });
+        sauverPlanning(pl);
       }
       if (data.photos && typeof data.photos === "object"){ const p = lirePhotos(); Object.keys(data.photos).forEach(k => { p[k] = data.photos[k]; }); try { localStorage.setItem("photos-v1", JSON.stringify(p)); } catch(e){} }
       selFav.clear(); majCompteur(); rendreTout();
@@ -1159,8 +1165,112 @@ function ouvrirChoixSelection(pid){
   });
 }
 
+/* ---------- vue "Mon Planning" : ce que je cuisine les prochains jours ---------- */
+function lirePlanning(){ try { return JSON.parse(localStorage.getItem("planning-v1") || "{}"); } catch(e){ return {}; } }
+function sauverPlanning(p){ localStorage.setItem("planning-v1", JSON.stringify(p)); }
+function cleDate(d){ return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+
+function rendrePlanning(){
+  const el = $("listePlanning");
+  const plan = lirePlanning();
+  const t = new Date();
+  const nb = Object.keys(plan).filter(k => plan[k]).length;
+  $("nbPlanning").textContent = nb ? nb + " jour" + (nb > 1 ? "s" : "") + " planifié" + (nb > 1 ? "s" : "") + " sur 14" : "";
+  let html = "";
+  for (let i = 0; i < 14; i++){
+    const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i);
+    const cle = cleDate(d);
+    const pid = plan[cle] || "";
+    const p = pid ? trouverPatisserie(pid) : null;
+    html +=
+      '<div class="fav-item">' +
+        '<div class="fav-corps"><b>' + d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + "</b>" +
+          (i === 0 ? ' <span class="pastille">aujourd\'hui</span>' : "") +
+          (p
+            ? '<span class="fav-date">' + esc(p.nom) + " · prépa " + p.prep + " min · cuisson " + p.cuisson + " min</span>"
+            : '<span class="fav-date">rien de prévu</span>') +
+        "</div>" +
+        '<select class="selPers selPlanning" data-date="' + cle + '">' +
+          '<option value="">— rien —</option>' +
+          PATISSERIES.map(x => '<option value="' + esc(x.pid) + '"' + (x.pid === pid ? " selected" : "") + ">" + esc(x.nom) + "</option>").join("") +
+        "</select>" +
+      "</div>";
+  }
+  el.innerHTML = html;
+  el.querySelectorAll(".selPlanning").forEach(s => s.addEventListener("change", (ev) => {
+    const pl = lirePlanning();
+    if (ev.target.value) pl[ev.target.dataset.date] = ev.target.value;
+    else delete pl[ev.target.dataset.date];
+    sauverPlanning(pl);
+    rendrePlanning();
+  }));
+}
+function planningVersToDo(){
+  const pl = lirePlanning();
+  const pids = Object.keys(pl).map(k => pl[k]).filter(Boolean);
+  if (!pids.length){ alert("Ton planning est vide — choisis d'abord des pâtisseries pour tes journées."); return; }
+  const actuelle = lireTodoRecettes();
+  if (actuelle.size && !confirm("Remplacer les pâtisseries cochées dans le ToDo par celles de ton planning ?")) return;
+  sauverTodoRecettes(new Set(pids));
+  vue = "todo";
+  rendreTout();
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- onglets affichés / masqués ---------- */
+const VUES_NOMS = {
+  "jour":"Mes Défis", "planning":"📅 Mon Planning", "favoris":"Favoris",
+  "selections":"⭐ Mes sélections", "livre":"📖 Livre de pâtisseries",
+  "recherchePat":"🔎 Trouver une pâtisserie", "todo":"ToDo"
+};
+function lireOngletsCaches(){ try { return new Set(JSON.parse(localStorage.getItem("onglets-v1") || "[]")); } catch(e){ return new Set(); } }
+function sauverOngletsCaches(s){ localStorage.setItem("onglets-v1", JSON.stringify(Array.from(s))); }
+function appliquerOnglets(){
+  const caches = lireOngletsCaches();
+  const boutons = Array.from(document.querySelectorAll(".onglet[data-vue]"));
+  boutons.forEach(b => b.classList.toggle("cache", caches.has(b.dataset.vue)));
+  const visibles = boutons.filter(b => !caches.has(b.dataset.vue)).map(b => b.dataset.vue);
+  if (visibles.length && caches.has(vue)) vue = visibles[0];
+}
+function ouvrirGestionOnglets(){
+  const caches = lireOngletsCaches();
+  ouvrirModale(
+    '<button class="fermer" data-fermer title="Fermer">✕</button>' +
+    "<h2>Mes onglets</h2>" +
+    '<div class="sous-titre">Coche les onglets que tu veux garder dans le menu — décoche ceux que tu veux masquer.</div>' +
+    '<div style="margin-top:10px">' +
+    Object.keys(VUES_NOMS).filter(c => document.querySelector('.onglet[data-vue="' + c + '"]')).map(c =>
+      '<label class="article"><input type="checkbox" data-vue-onglet="' + c + '"' + (caches.has(c) ? "" : " checked") + "><span><b>" + esc(VUES_NOMS[c]) + "</b></span></label>"
+    ).join("") +
+    "</div>"
+  );
+  $("modaleContenu").querySelectorAll("[data-fermer]").forEach(b => b.addEventListener("click", fermerModale));
+  $("modaleContenu").querySelectorAll("[data-vue-onglet]").forEach(c => c.addEventListener("change", () => {
+    const s = lireOngletsCaches();
+    const cle = c.dataset.vueOnglet;
+    if (c.checked) s.delete(cle); else s.add(cle);
+    if (s.size >= Object.keys(VUES_NOMS).length){
+      s.delete(cle);
+      c.checked = true;
+      alert("Il faut garder au moins un onglet visible.");
+      return;
+    }
+    sauverOngletsCaches(s);
+    appliquerOnglets();
+    rendreTout();
+  }));
+}
+
 /* ---------- navigation ---------- */
-document.querySelectorAll(".onglet").forEach(b => b.addEventListener("click", () => { vue = b.dataset.vue; rendreTout(); }));
+document.querySelectorAll(".onglet[data-vue]").forEach(b => b.addEventListener("click", () => { vue = b.dataset.vue; rendreTout(); }));
+$("btnOnglets").addEventListener("click", ouvrirGestionOnglets);
+$("planningCourses").addEventListener("click", planningVersToDo);
+$("planningVider").addEventListener("click", () => {
+  if (!Object.keys(lirePlanning()).length) return;
+  if (!confirm("Vider tout le planning ?")) return;
+  sauverPlanning({});
+  rendreTout();
+});
 $("avant").addEventListener("click", () => { $("bandeJours").scrollBy({ left: -170, behavior: "smooth" }); });
 $("apres").addEventListener("click", () => { $("bandeJours").scrollBy({ left: 170, behavior: "smooth" }); });
 $("filtreIngP").addEventListener("input", (ev) => { filtreDispoP = ev.target.value; rendreDispo(PATISSERIES, "P"); });
@@ -1216,12 +1326,14 @@ function rendreTout(){
   $("dateDuJour").textContent = "Aujourd'hui, " + formatDate(new Date()) + (feteSelection ? " — mon défi : " + feteSelection.nom : "");
   document.querySelectorAll(".onglet").forEach(b => b.classList.toggle("actif", b.dataset.vue === vue));
   $("vue-jour").classList.toggle("cache", vue !== "jour");
+  $("vue-planning").classList.toggle("cache", vue !== "planning");
   $("vue-favoris").classList.toggle("cache", vue !== "favoris");
   $("vue-selections").classList.toggle("cache", vue !== "selections");
   $("vue-todo").classList.toggle("cache", vue !== "todo");
   $("vue-livre").classList.toggle("cache", vue !== "livre");
   $("vue-recherchePat").classList.toggle("cache", vue !== "recherchePat");
   if (vue === "jour"){ rendreBande(); rendreRecetteJour(); rendreCourses(); }
+  if (vue === "planning") rendrePlanning();
   if (vue === "favoris") rendreFavoris();
   if (vue === "selections") rendreSelections();
   if (vue === "livre") rendreLivre();
@@ -1229,6 +1341,7 @@ function rendreTout(){
   if (vue === "todo") rendreToDo();
 }
 
+appliquerOnglets();
 majCompteur();
 rendreTout();
 
